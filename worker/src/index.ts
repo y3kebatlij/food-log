@@ -12,6 +12,10 @@
 //   GET  /health            -> { ok, model }                      (checks the passcode)
 //   POST /parse  {text}     -> { foods: [ParsedFood + USDA matches] }
 //   GET  /search?q=banana   -> { matches: [UsdaMatch] }            (pick a better match)
+//   GET  /portions?ids=1,2  -> { portions: { [fdcId]: [{ label, grams }] } }  (USDA serving sizes)
+//
+// Portions are a separate call on purpose: USDA's full food records are large, and parsing
+// them inside /parse would risk the Free plan's 10 ms CPU limit per request.
 
 interface Env {
   AI: { run(model: string, input: unknown): Promise<unknown> };
@@ -51,8 +55,14 @@ interface UsdaMatch {
   description: string;
   dataType: string;
   per100g: Nutrients;
-  portions: { label: string; grams: number }[];
 }
+
+interface Portion {
+  label: string; // "1 large", "1 cup", "1 slice", "1 serving (typical)"
+  grams: number; // grams for that one portion
+}
+
+const MAX_PORTION_IDS = 12;
 
 interface ParsedFood {
   name: string;
@@ -84,6 +94,15 @@ export default {
         if (!q) return json({ error: "empty_query", message: "Type a food to search for." }, 400, cors);
         const n = clamp(Number(url.searchParams.get("n")) || 8, 1, 20);
         return json({ matches: await searchUsda(q, n, env) }, 200, cors);
+      }
+      if (url.pathname === "/portions" && request.method === "GET") {
+        const ids = (url.searchParams.get("ids") ?? "")
+          .split(",")
+          .map((s) => Number(s.trim()))
+          .filter((n) => Number.isInteger(n) && n > 0)
+          .slice(0, MAX_PORTION_IDS);
+        if (ids.length === 0) return json({ error: "no_ids", message: "No foods to look up." }, 400, cors);
+        return json({ portions: await fetchPortions(ids, env) }, 200, cors);
       }
       return json({ error: "not_found", message: "Unknown address." }, 404, cors);
     } catch (err) {
@@ -121,10 +140,12 @@ const SYSTEM_PROMPT = `You turn a meal description into a list of foods for a fo
 Return JSON only, shaped as {"foods":[...]}. For each food give:
 - name: short name as the user said it, e.g. "eggs"
 - quantity: number, e.g. 2
-- unit: e.g. "large", "slice", "cup", "tbsp", "g", "serving"
+- unit: the natural unit for that food, e.g. "large" (eggs), "slice" (bread), "medium" (fruit),
+  "cup", "tbsp", "tsp", "oz", "g". Use "serving" only when nothing else fits.
 - grams: your best estimate of the total grams eaten for that line (number)
 - usda_query: a short generic search phrase for the USDA FoodData Central database,
-  e.g. "egg whole fried", "bread white toasted", "butter salted", "coffee brewed", "milk 2%"
+  e.g. "egg whole fried", "bread white toasted", "butter salted", "coffee brewed", "milk 2%".
+  For whole fresh fruit or vegetables add "raw" (e.g. "banana raw", "apple raw").
 Split combined items into separate foods ("toast with butter" = toast + butter,
 "coffee with milk" = coffee + milk). If no amount is given, assume one typical serving.
 Never include calories or nutrient values. Ignore anything that is not food or drink.`;
@@ -180,7 +201,7 @@ async function askAiForFoods(text: string, env: Env): Promise<ParsedFood[]> {
     .map((f: any): ParsedFood => ({
       name: String(f?.name ?? "").trim(),
       quantity: positiveNumber(f?.quantity, 1),
-      unit: String(f?.unit ?? "serving").trim(),
+      unit: String(f?.unit ?? "").trim() || "serving",
       grams: positiveNumber(f?.grams, 100),
       usdaQuery: String(f?.usda_query ?? f?.name ?? "").trim(),
     }))
@@ -222,7 +243,30 @@ async function searchUsda(query: string, pageSize: number, env: Env): Promise<Us
   if (!res.ok) throw new AppError("usda_error", "The USDA food database didn't answer. Try again.", 502);
 
   const data = (await res.json()) as { foods?: any[] };
-  return (data.foods ?? []).map(toMatch);
+  return rerank((data.foods ?? []).map(toMatch), query);
+}
+
+// USDA's own ranking sometimes puts an unusual form first ("a banana" -> "Bananas, dehydrated,
+// or banana powder"). Push special forms down unless the query asked for them; prefer results
+// that contain more of the query's words. Stable: ties keep USDA's order.
+const SPECIAL_FORMS = [
+  "dehydrated", "powder", "dried", "canned", "frozen", "baby", "babyfood", "infant", "toddler",
+  "concentrate", "flour", "imitation", "substitute", "formula", "freeze-dried",
+];
+
+function rerank(matches: UsdaMatch[], query: string): UsdaMatch[] {
+  const q = query.toLowerCase();
+  const words = q.split(/[^a-z0-9%]+/).filter((w) => w.length > 2);
+  const score = (m: UsdaMatch) => {
+    const d = m.description.toLowerCase();
+    const special = SPECIAL_FORMS.filter((w) => d.includes(w) && !q.includes(w)).length;
+    const hits = words.filter((w) => d.includes(w.replace(/s$/, ""))).length;
+    return hits * 2 - special * 10;
+  };
+  return matches
+    .map((m, i) => ({ m, i, s: score(m) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((x) => x.m);
 }
 
 function toMatch(food: any): UsdaMatch {
@@ -238,18 +282,60 @@ function toMatch(food: any): UsdaMatch {
     per100g.calories = fallback ?? null;
   }
 
-  const portions = (food.foodMeasures ?? [])
-    .filter((m: any) => typeof m?.gramWeight === "number" && m.gramWeight > 0 && m.disseminationText)
-    .slice(0, 6)
-    .map((m: any) => ({ label: String(m.disseminationText), grams: m.gramWeight }));
-
   return {
     fdcId: food.fdcId,
     description: String(food.description ?? ""),
     dataType: String(food.dataType ?? ""),
     per100g,
-    portions,
   };
+}
+
+// USDA serving sizes for up to 12 foods in one USDA request.
+// SR Legacy / Foundation describe a portion as amount + modifier ("1" + "large");
+// Survey (FNDDS) as portionDescription ("1 egg", "Quantity not specified").
+async function fetchPortions(ids: number[], env: Env): Promise<Record<number, Portion[]>> {
+  const url = `https://api.nal.usda.gov/fdc/v1/foods?api_key=${encodeURIComponent(env.USDA_API_KEY)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    // nutrients: [208] keeps SR Legacy records small; we only need the portions here.
+    body: JSON.stringify({ fdcIds: ids, format: "full", nutrients: [208] }),
+  });
+  if (res.status === 429) throw new AppError("usda_busy", "The USDA food database is busy. Try again in a few minutes.", 503);
+  if (!res.ok) throw new AppError("usda_error", "The USDA food database didn't answer. Try again.", 502);
+
+  const foods = (await res.json()) as any[];
+  const result: Record<number, Portion[]> = {};
+  for (const food of foods ?? []) {
+    const portions: Portion[] = [];
+    for (const p of food?.foodPortions ?? []) {
+      const portion = toPortion(p);
+      if (portion && !portions.some((x) => x.label === portion.label)) portions.push(portion);
+    }
+    result[food.fdcId] = portions.slice(0, 12);
+  }
+  return result;
+}
+
+function toPortion(p: any): Portion | null {
+  const grams = Number(p?.gramWeight);
+  if (!Number.isFinite(grams) || grams <= 0) return null;
+  const amount = Number(p?.amount) > 0 ? Number(p.amount) : 1;
+
+  let label: string;
+  const desc = typeof p?.portionDescription === "string" ? p.portionDescription.trim() : "";
+  if (desc) {
+    if (/^guideline amount/i.test(desc)) return null; // USDA survey helper rows, not real servings
+    label = /^quantity not specified$/i.test(desc) ? "1 serving (typical)" : desc;
+  } else {
+    const unit = p?.measureUnit?.name && p.measureUnit.name !== "undetermined" ? String(p.measureUnit.name) : "";
+    const modifier = typeof p?.modifier === "string" && !/^\d+$/.test(p.modifier) ? p.modifier.trim() : "";
+    const words = [unit, modifier].filter(Boolean).join(" ");
+    if (!words) return null;
+    label = `1 ${words}`;
+  }
+  // Normalise to one portion ("2 large" weighing 100 g -> "1 large" weighing 50 g).
+  return { label, grams: Math.round((grams / amount) * 10) / 10 };
 }
 
 // ---------- Passcode, CORS, errors ----------

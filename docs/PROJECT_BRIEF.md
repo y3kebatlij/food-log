@@ -176,6 +176,8 @@ Target: Sprint 1 usable within about a week of approval.
 | 2026-12-09 | No PWA plugin, icon library or storage helper: hand-written manifest, service worker, icons and IndexedDB wrapper | Fewer dependencies; same approach as car-care-log. Only React, Vite and TypeScript added | vite-plugin-pwa (could still add later) |
 | 2026-12-09 | Appearance setting (Dark / Light / Match phone), Dark by default | House style is dark-first; Windows light mode was showing the light theme | Always follow the device |
 | 2026-12-09 | Suggested protein 1.6 g/kg; fiber 14 g per 1,000 kcal; calorie floor 1,200 (women) / 1,500 (men); goal adjustment −500 / 0 / +300 kcal | Mid-range for active adults (AND/DC/ACSM 2016); Dietary Guidelines fiber rule; common safety floor | — |
+| 2026-12-09 | Amounts come from USDA servings (`/portions`); AI grams only as fallback | AI guessed 140-180 g for two eggs; USDA "1 large" = 46 g gives 92 g (tested live) | Trusting AI grams |
+| 2026-12-09 | Re-rank USDA matches; AI asked for natural units and "raw" for fresh produce | Live test matched "a banana" to banana powder | USDA order as-is |
 | 2026-12-09 | AI estimates grams; USDA gives nutrients per 100 g; the app multiplies | Keeps every number from USDA, and grams are easy to edit | AI-estimated nutrients |
 
 ## Sources

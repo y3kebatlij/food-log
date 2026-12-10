@@ -5,9 +5,9 @@ the foods and amounts, USDA FoodData Central supplies every nutrient number, and
 stays on my phone. Brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
 Status (2026-12-09): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 in
-progress: app shell and install (story 9), Settings with profile and goals (story 1) and the
-Today screen (story 2) built and tested; meal logging (story 3) and backup (story 8) next.
-Not yet on GitHub Pages.
+progress: app shell and install (story 9), Settings with profile and goals (story 1), the
+Today screen (story 2) and meal logging (story 3) built and tested; backup (story 8) and
+publishing to GitHub Pages next.
 
 ## Folders
 

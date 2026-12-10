@@ -32,7 +32,7 @@ interface Store {
   setHidden: (hidden: NutrientKey[]) => Promise<void>
   setPasscode: (passcode: string) => Promise<void>
   addEntries: (entries: Entry[]) => Promise<void>
-  removeEntry: (entry: Entry) => Promise<void>
+  removeEntries: (ids: string[]) => Promise<void>
 }
 
 const byLoggedAt = (a: Entry, b: Entry) => a.loggedAt.localeCompare(b.loggedAt)
@@ -109,11 +109,14 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
   }, [])
 
   // Optimistic update: show the change now, save it, undo it if the save fails.
-  const update = useCallback(async (change: Partial<AppData>, save: () => Promise<unknown>) => {
+  // `change` can be a function of the latest data, so quick successive changes (save, then Undo)
+  // never work from an out-of-date copy.
+  const update = useCallback(async (change: Partial<AppData> | ((d: AppData) => Partial<AppData>), save: () => Promise<unknown>) => {
     let before: AppData | null = null
     setData((d) => {
       before = d
-      return d ? { ...d, ...change } : d
+      if (!d) return d
+      return { ...d, ...(typeof change === 'function' ? change(d) : change) }
     })
     try {
       await save()
@@ -149,14 +152,20 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
       setHidden: async (hidden) => update({ hidden }, () => kvSet('hidden', hidden)),
       setPasscode: async (passcode) => update({ passcode }, () => kvSet('passcode', passcode)),
       addEntries: async (added) => {
-        const entries = [...data.entries, ...added.filter((e) => e.date === data.today)].sort(byLoggedAt)
-        await update({ entries }, async () => {
-          for (const e of added) await put('entries', e)
-        })
+        await update(
+          (d) => ({ entries: [...d.entries, ...added.filter((e) => e.date === d.today)].sort(byLoggedAt) }),
+          async () => {
+            for (const e of added) await put('entries', e)
+          },
+        )
       },
-      removeEntry: async (entry) => {
-        const entries = data.entries.filter((e) => e.id !== entry.id)
-        await update({ entries }, () => remove('entries', entry.id))
+      removeEntries: async (ids) => {
+        await update(
+          (d) => ({ entries: d.entries.filter((e) => !ids.includes(e.id)) }),
+          async () => {
+            for (const id of ids) await remove('entries', id)
+          },
+        )
       },
     }
   }, [data, update])

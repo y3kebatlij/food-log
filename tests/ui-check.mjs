@@ -57,6 +57,28 @@ const SAMPLE_MEALS = [
   { meal: 'snacks', name: 'Mystery bar', amount: '1 bar', grams: 50, per100g: n(null, 20, null, null, null, null, null, null, null, null, null, null) },
 ]
 
+// Fixed Worker answers for the story 3 checks (the real Worker is tested separately).
+const WORKER = 'https://food-log-api.eyuelkt.workers.dev'
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Content-Type, X-Passcode' }
+const match = (fdcId, description, per100g) => ({ fdcId, description, dataType: 'SR Legacy', per100g })
+const MOCK_FOODS = [
+  { name: 'eggs', quantity: 2, unit: 'large', grams: 140, usdaQuery: 'egg whole fried', matches: [match(1, 'Egg, whole, cooked, fried', n(196, 13.6, 0, 0.83, 14.8, 4.32, 207, null, 2.2, 62, 1.89, 152))] },
+  { name: 'toast', quantity: 1, unit: 'slice', grams: 30, usdaQuery: 'bread white toasted', matches: [match(2, 'Bread, white, toasted', n(293, 10.4, 2.5, 54, 3.9, 0.9, 495, null, 0, 232, 3.7, 129)), match(3, 'Bread, whole wheat, toasted', n(306, 13, 6.8, 51, 4.3, 0.9, 470, null, 0, 160, 2.8, 290))] },
+  { name: 'coffee', quantity: 1, unit: 'cup', grams: 240, usdaQuery: 'coffee brewed', matches: [match(4, 'Coffee, brewed', n(1, null, 0, 0, 0, 0, 2, 0, 0, 2, 0, 49))] },
+  { name: 'mystery sauce', quantity: 1, unit: 'tbsp', grams: 15, usdaQuery: 'sauce', matches: [], lookupFailed: true },
+]
+const MOCK_PORTIONS = { 1: [{ label: '1 large', grams: 46 }], 2: [{ label: '1 medium or regular slice', grams: 25 }], 3: [{ label: '1 slice', grams: 32 }], 4: [{ label: '1 cup', grams: 237 }], 5: [{ label: '1 tbsp', grams: 16 }] }
+
+async function mockWorker(page) {
+  const ok = (route, body) => route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(body) })
+  await page.route(`${WORKER}/parse`, (route) => ok(route, { foods: MOCK_FOODS }))
+  await page.route(`${WORKER}/search*`, (route) => ok(route, { matches: [match(5, 'Sauce, generic', n(80, 1, 0, 10, 4, 1, 600, 5, 0, 10, 0.2, 50))] }))
+  await page.route(`${WORKER}/portions*`, (route) => {
+    const ids = new URL(route.request().url()).searchParams.get('ids').split(',')
+    ok(route, { portions: Object.fromEntries(ids.map((id) => [id, MOCK_PORTIONS[id] ?? []])) })
+  })
+}
+
 // Writes entries for today straight into the test browser's IndexedDB (never your own browser).
 async function seedEntries(page, meals, replace = false) {
   await page.evaluate(
@@ -99,8 +121,8 @@ const context = await browser.newContext({
 })
 const page = await context.newPage()
 const consoleErrors = []
-// The deliberate wrong-passcode test makes the browser log one 401; that one is expected.
-page.on('console', (m) => m.type() === 'error' && !/status of 401/.test(m.text()) && consoleErrors.push(m.text()))
+// The deliberate wrong-passcode (401) and AI-unavailable (503) tests make the browser log those; expected.
+page.on('console', (m) => m.type() === 'error' && !/status of (401|503)/.test(m.text()) && consoleErrors.push(m.text()))
 page.on('pageerror', (e) => consoleErrors.push(e.message))
 
 const noSideScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
@@ -272,6 +294,103 @@ try {
     await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
     check('S2. No sideways scrolling at 200% text (Today with data)', await noSideScroll())
     await page.evaluate(() => (document.documentElement.style.fontSize = ''))
+  })
+
+  // ---------- Step 4: log a meal (story 3) ----------
+  await attempt('S3. Log a meal (fixed answers)', async () => {
+    await seedEntries(page, [], true) // start the day empty
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'Today' }).click()
+    await mockWorker(page)
+
+    await page.getByRole('button', { name: 'Log a meal' }).click()
+    await page.waitForTimeout(300)
+    const focused = await page.evaluate(() => document.activeElement?.id)
+    check('S3. "+" opens "Describe your meal" with the text box ready', focused === 'meal-text' && (await page.getByLabel('Describe your meal').isVisible()))
+    check('S3. Dictation tip is shown', await page.getByText('tap the mic on your keyboard').isVisible())
+    await shot(page, '13-log-describe')
+
+    await page.getByRole('radio', { name: 'Lunch' }).check()
+    await page.getByLabel('Describe your meal').fill('two eggs, toast, a coffee and some mystery sauce')
+    await page.getByRole('button', { name: 'Find foods' }).click()
+    await page.getByText('Check what was understood').waitFor({ timeout: 10000 })
+    const cards = page.locator('.food-card')
+    check('S3. Each food on its own row', (await cards.count()) === 4, `rows=${await cards.count()}`)
+    const eggs = cards.filter({ hasText: 'Eggs' })
+    check('S3. Eggs matched to USDA with amount from USDA serving (2 x large = 92 g)', (await eggs.locator('input').inputValue()) === '2' && (await eggs.locator('select').inputValue()) === 'large' && (await eggs.innerText()).includes('92 g'))
+    check('S3. Calories and protein from USDA (180 kcal, 13 g)', (await eggs.innerText()).includes('180 kcal') && (await eggs.innerText()).includes('13 g protein'))
+    const coffee = cards.filter({ hasText: 'Coffee' })
+    check('S3. Missing USDA value shows "n/a", not 0', (await coffee.innerText()).includes('protein n/a'))
+    const sauce = cards.filter({ hasText: 'Mystery sauce' })
+    check('S3. Failed lookup shows Retry on that row only', await sauce.getByRole('button', { name: 'Retry' }).isVisible())
+    check('S3. Save blocked until it is fixed or removed', await page.getByRole('button', { name: /Save to Lunch/ }).isDisabled())
+    await shot(page, '14-log-review')
+
+    await sauce.getByRole('button', { name: 'Retry' }).click()
+    await sauce.getByText('Sauce, generic').waitFor({ timeout: 5000 })
+    check('S3. Retry finds a match', true)
+
+    await cards.filter({ hasText: 'Toast' }).getByRole('button', { name: /Change match/ }).click()
+    await page.getByRole('listbox').getByRole('option').nth(1).click()
+    await page.waitForTimeout(300)
+    check('S3. Pick a better match from a short list', (await cards.filter({ hasText: 'Toast' }).innerText()).includes('Bread, whole wheat, toasted'))
+    await shot(page, '15-log-changed-match')
+
+    await eggs.locator('input').fill('3')
+    check('S3. Changing the amount updates grams (3 x 46 = 138 g)', (await eggs.innerText()).includes('138 g'))
+    await page.getByRole('button', { name: 'Remove Coffee' }).click()
+    check('S3. Remove a row', (await cards.count()) === 3)
+
+    await page.getByRole('button', { name: /Save to Lunch/ }).click()
+    await page.getByText('Added to Lunch').waitFor({ timeout: 3000 })
+    const lunch = await page.locator('.meal-card').nth(1).innerText()
+    check('S3. Saved to Lunch; Today updates right away', lunch.includes('Eggs') && lunch.includes('3 large · 138 g') && lunch.includes('Toast'))
+    await page.waitForTimeout(400) // let the sheet finish sliding away
+    await shot(page, '16-today-after-save')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await page.waitForTimeout(300)
+    check('S3. Undo removes the saved meal', (await page.locator('.meal-card').nth(1).innerText()).includes('Nothing logged yet'))
+  })
+
+  await attempt('S3. Errors keep your text', async () => {
+    await page.route(`${WORKER}/parse`, (route) =>
+      route.fulfill({ status: 503, headers: CORS, contentType: 'application/json', body: JSON.stringify({ error: 'ai_unavailable', message: 'The AI is unavailable right now. Try again.' }) }),
+    )
+    await page.getByRole('button', { name: 'Log a meal' }).click()
+    await page.getByLabel('Describe your meal').fill('a banana')
+    await page.getByRole('button', { name: 'Find foods' }).click()
+    await page.getByText('The AI is unavailable right now').waitFor({ timeout: 5000 })
+    check('S3. AI unavailable: friendly message, Retry, text kept', (await page.getByRole('alert').getByRole('button', { name: 'Retry' }).isVisible()) && (await page.getByLabel('Describe your meal').inputValue()) === 'a banana')
+    await shot(page, '17-log-error')
+    await context.setOffline(true)
+    await page.getByRole('alert').getByRole('button', { name: 'Retry' }).click()
+    await page.getByText("You're offline. Connect to the internet").waitFor({ timeout: 5000 })
+    check('S3. Offline: friendly message, text kept', (await page.getByLabel('Describe your meal').inputValue()) === 'a banana')
+    await context.setOffline(false)
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+    await page.getByRole('button', { name: 'Close' }).first().click()
+  })
+
+  await attempt('S3. Real lookup (live Worker, AI and USDA)', async () => {
+    await page.getByRole('button', { name: 'Log a meal' }).click()
+    await page.getByRole('radio', { name: 'Breakfast' }).check()
+    await page.getByLabel('Describe your meal').fill('two eggs, toast with butter and a coffee with milk')
+    await page.getByRole('button', { name: 'Find foods' }).click()
+    await page.getByText('Check what was understood').waitFor({ timeout: 45000 })
+    await page.waitForTimeout(500)
+    const rows = await page.locator('.food-card').allInnerTexts()
+    const eggRow = rows.find((r) => /egg/i.test(r)) ?? ''
+    const eggGrams = Number((eggRow.match(/(\d+(?:\.\d+)?) g ·/) ?? [])[1])
+    check('S3. Real: at least 4 foods found', rows.length >= 4, `${rows.length} rows`)
+    check('S3. Real: eggs use a USDA serving (80-120 g, not the AI guess)', eggGrams >= 80 && eggGrams <= 120, `eggs ${eggGrams} g`)
+    await shot(page, '18-real-review', true)
+    const removable = await page.locator('.food-card').filter({ hasText: "Couldn't look this one up" }).count()
+    for (let i = 0; i < removable; i++) await page.locator('.food-card').filter({ hasText: "Couldn't look this one up" }).first().getByRole('button', { name: /^Remove/ }).first().click()
+    await page.getByRole('button', { name: /Save to Breakfast/ }).click()
+    await page.getByText('Added to Breakfast').waitFor({ timeout: 5000 })
+    check('S3. Real: saved to Breakfast', (await page.locator('.meal-card').first().innerText()).toLowerCase().includes('egg'))
+    await page.waitForTimeout(400)
+    await shot(page, '19-real-today', true)
   })
 
   check('No errors in the browser console', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))

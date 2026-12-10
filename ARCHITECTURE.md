@@ -22,6 +22,9 @@ Nutrients for a food = per100g × grams / 100 (worked out in the app).
 | `lib/store.tsx` | Loads all data once (plus today's entries), shares it with every screen; changes show at once, save in the background, and roll back if saving fails. Reloads entries when the app returns to the front on a new day |
 | `lib/goals.ts` | BMI, Mifflin-St Jeor calories, protein / fiber suggestions, FDA Daily Value targets (sources in the file) |
 | `lib/entries.ts` | Logged-food shape (meal, name, amount, grams, USDA per-100 g nutrients), meal list, daily totals. A total keeps a count of foods with no USDA value, so "Not available" and "N foods without data" never turn into 0 |
+| `log/` | Log a meal (story 3): `useMealDraft` (lookup → confirm → save; text kept on errors; per-row Retry), `LogMealSheet` (the + sheet), `FoodRow`, `MatchPicker` |
+| `lib/portions.ts` | Picks the USDA serving for "2 large eggs" (2 × 46 g); falls back to the AI's gram estimate only when no serving fits |
+| `components/Sheet.tsx` | Bottom sheet; kept in the page while closed so the meal box can be focused in the same tap (iPhone keyboard + mic) |
 | `today/` | Today screen pieces: calorie card, nutrient bars ("Over by …" text for limits), More nutrients (% DV), meal sections |
 | `lib/nutrients.ts` | The 11 tracked nutrients: label, unit, "get more" / "get less" / neutral, main or "More nutrients" |
 | `lib/api.ts` | Calls the Worker with the passcode; turns failures into friendly messages |
@@ -40,8 +43,12 @@ carbs, fat, saturated fat and added sugars.
 | `GET /health` | – | `{ ok, model }` |
 | `POST /parse` | `{ text }` (≤ 500 chars) | `{ foods: [{ name, quantity, unit, grams, usdaQuery, matches[] }] }` |
 | `GET /search?q=…&n=8` | food name | `{ matches[] }` |
+| `GET /portions?ids=1,2` | up to 12 USDA ids | `{ portions: { [fdcId]: [{ label, grams }] } }` (grams for one portion) |
 
-A match is `{ fdcId, description, dataType, per100g, portions[] }`. `per100g` holds calories,
+A match is `{ fdcId, description, dataType, per100g }`. Matches are re-ranked after USDA's
+search: special forms (dehydrated, powder, canned, frozen, baby food…) move down unless asked
+for. Portions are a separate call because USDA's full records are large and parsing them inside
+`/parse` would risk the Free plan's 10 ms CPU limit. `per100g` holds calories,
 protein, carbs, fat, saturatedFat, fiber, addedSugars, sodium (mg), vitaminD (µg),
 calcium (mg), iron (mg), potassium (mg). Any of them may be `null` = not available.
 
