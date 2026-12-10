@@ -1,0 +1,14 @@
+{
+  "name": "food-log-api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test:parse": "powershell -ExecutionPolicy Bypass -File test-request.ps1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

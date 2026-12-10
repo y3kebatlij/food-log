@@ -1,0 +1,33 @@
+// food-log-api: the Worker that turns meal text into USDA-matched foods (see src/index.ts).
+// Secrets (USDA_API_KEY, APP_PASSCODE) are set with `npx wrangler secret put NAME` and,
+// for local tests, in the gitignored .dev.vars. Never put them in this file.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "food-log-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // Live address: https://food-log-api.eyuelkt.workers.dev. No per-version preview addresses.
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // Workers AI. There is no local copy of the AI, so `wrangler dev` also uses the real
+  // service and counts against the free 10,000 Neurons/day.
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+
+  // Not secret.
+  "vars": {
+    // One-line switch if this model stops working. Replacement Cloudflare suggests:
+    // "@cf/zai-org/glm-4.7-flash" (checked 2026-12-09).
+    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct-fast",
+    // Websites allowed to call this Worker: the GitHub Pages site and local development.
+    "ALLOWED_ORIGINS": "https://y3kebatlij.github.io,http://localhost:5173"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

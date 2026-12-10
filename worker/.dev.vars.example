@@ -1,0 +1,5 @@
+# Copy this file to .dev.vars (gitignored) and fill in real values for local testing.
+# Only the names live here. Real values: .dev.vars on your laptop, and
+# `npx wrangler secret put NAME` for the live Worker.
+USDA_API_KEY=
+APP_PASSCODE=
