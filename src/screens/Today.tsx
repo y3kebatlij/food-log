@@ -1,14 +1,20 @@
+import { useMemo } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { InstallTip, OfflineBanner } from '../components/Banners'
 import { Icon } from '../components/Icon'
 import { useStore } from '../lib/store'
+import { totals as sumTotals } from '../lib/entries'
+import { CalorieCard } from '../today/CalorieCard'
+import { NutrientBars } from '../today/NutrientBars'
+import { MealSections } from '../today/MealSections'
 
 const dateLabel = () =>
   new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
 
-// Story 2 fills this screen in (sprint step 3). For now: first-run empty state, then the targets.
+// Story 2: one screen that shows how the day is going.
 export function Today({ onOpenSettings }: { onOpenSettings: () => void }) {
-  const { targets } = useStore()
+  const { data, targets } = useStore()
+  const totals = useMemo(() => sumTotals(data.entries), [data.entries])
 
   return (
     <>
@@ -25,18 +31,10 @@ export function Today({ onOpenSettings }: { onOpenSettings: () => void }) {
       </ScreenHeader>
 
       {targets ? (
-        <section className="card" aria-labelledby="goal-title">
-          <h2 id="goal-title" className="meta">
-            Today's calorie target
-          </h2>
-          <p className="stat">
-            <span className="stat-value">{targets.calories.toLocaleString()}</span>
-            <span className="muted">kcal</span>
-          </p>
-          <p className="meta">
-            Protein {targets.protein} g · Fiber {targets.fiber} g. Meal logging arrives in the next steps.
-          </p>
-        </section>
+        <div className="stack">
+          <CalorieCard total={totals.calories} target={targets.calories} />
+          <NutrientBars totals={totals} targets={targets} hidden={data.hidden} />
+        </div>
       ) : (
         <section className="card empty" aria-labelledby="empty-title">
           <span className="empty-icon">
@@ -51,6 +49,9 @@ export function Today({ onOpenSettings }: { onOpenSettings: () => void }) {
           </button>
         </section>
       )}
+
+      <h2 className="section-title">Meals</h2>
+      <MealSections entries={data.entries} />
     </>
   )
 }

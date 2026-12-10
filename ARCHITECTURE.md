@@ -19,8 +19,10 @@ Nutrients for a food = per100g × grams / 100 (worked out in the app).
 |---|---|
 | `main.tsx`, `App.tsx` | Start-up (theme, offline support), tabs (Today / Settings), loading and error screens |
 | `lib/db.ts` | IndexedDB on the phone: `kv` (profile, target overrides, hidden nutrients, passcode, last backup), `weights` (one per day), `entries` (logged foods, by date) |
-| `lib/store.tsx` | Loads all data once, shares it with every screen; changes show at once, save in the background, and roll back if saving fails |
+| `lib/store.tsx` | Loads all data once (plus today's entries), shares it with every screen; changes show at once, save in the background, and roll back if saving fails. Reloads entries when the app returns to the front on a new day |
 | `lib/goals.ts` | BMI, Mifflin-St Jeor calories, protein / fiber suggestions, FDA Daily Value targets (sources in the file) |
+| `lib/entries.ts` | Logged-food shape (meal, name, amount, grams, USDA per-100 g nutrients), meal list, daily totals. A total keeps a count of foods with no USDA value, so "Not available" and "N foods without data" never turn into 0 |
+| `today/` | Today screen pieces: calorie card, nutrient bars ("Over by …" text for limits), More nutrients (% DV), meal sections |
 | `lib/nutrients.ts` | The 11 tracked nutrients: label, unit, "get more" / "get less" / neutral, main or "More nutrients" |
 | `lib/api.ts` | Calls the Worker with the passcode; turns failures into friendly messages |
 | `lib/theme.ts`, `lib/platform.ts` | Appearance (Dark default) and small browser helpers (localStorage for screen-only settings) |

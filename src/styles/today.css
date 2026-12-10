@@ -1,0 +1,178 @@
+/* Today screen (story 2): calories, nutrient bars, meal sections. */
+
+.calorie-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.calorie-card .stat-value {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.calorie-goal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bars */
+.bar {
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 200ms var(--ease);
+}
+
+.bar-fill.is-over {
+  background: var(--warn);
+}
+
+/* Status text under a bar: always text, color only adds emphasis */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+}
+
+.calorie-card .status {
+  margin-top: var(--space-2);
+}
+
+.status-muted {
+  color: var(--text-muted);
+}
+
+.status-done {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.status-over {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* Nutrient list */
+.nutrient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nutrient + .nutrient {
+  margin-top: var(--space-3);
+}
+
+.nutrient-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.nutrient-label {
+  font-weight: 500;
+}
+
+.nutrient-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.nutrient-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  min-height: 1.25rem;
+  margin-top: var(--space-1);
+}
+
+.more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more-toggle + .nutrient-list {
+  margin-top: var(--space-2);
+}
+
+.chevron {
+  display: inline-flex;
+  transform: rotate(90deg);
+  transition: transform 150ms var(--ease);
+}
+
+.chevron.is-open {
+  transform: rotate(-90deg);
+}
+
+/* Meal sections */
+.meal-card {
+  border-left-width: 4px;
+  padding-bottom: var(--space-2);
+}
+
+.meal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.meal-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.meal-empty {
+  padding-bottom: var(--space-2);
+}
+
+.food-rows {
+  list-style: none;
+  padding: 0;
+  margin-bottom: calc(-1 * var(--space-2));
+}
+
+.food-rows .row-text .meta {
+  font-size: 0.8125rem;
+}
+
+.today-section-gap {
+  margin-top: var(--space-3);
+}

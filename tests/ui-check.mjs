@@ -46,6 +46,44 @@ function readPasscode() {
   }
 }
 
+// Sample meals for the Today checks (per 100 g, like the Worker returns; null = USDA has no value).
+const n = (calories, protein, fiber, carbs, fat, saturatedFat, sodium, addedSugars, vitaminD, calcium, iron, potassium) => ({
+  calories, protein, fiber, carbs, fat, saturatedFat, sodium, addedSugars, vitaminD, calcium, iron, potassium,
+})
+const SAMPLE_MEALS = [
+  { meal: 'breakfast', name: 'Eggs', amount: '2 large', grams: 100, per100g: n(196, 13.6, 0, 0.83, 14.8, 4.32, 207, null, 2.2, 62, 1.89, 152) },
+  { meal: 'lunch', name: 'Pepperoni pizza', amount: '2 slices', grams: 300, per100g: n(290, 12, 2, 31, 13, 5.5, 700, 3, 0.2, 180, 2.4, 190) },
+  { meal: 'dinner', name: 'Cheeseburger', amount: '1 burger', grams: 220, per100g: n(260, 14, 1.2, 25, 12, 5, 450, 4, 0.1, 110, 2.5, 220) },
+  { meal: 'snacks', name: 'Mystery bar', amount: '1 bar', grams: 50, per100g: n(null, 20, null, null, null, null, null, null, null, null, null, null) },
+]
+
+// Writes entries for today straight into the test browser's IndexedDB (never your own browser).
+async function seedEntries(page, meals, replace = false) {
+  await page.evaluate(
+    async ({ meals, replace }) => {
+      const d = new Date()
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open('food-log')
+        req.onsuccess = () => resolve(req.result)
+        req.onerror = () => reject(req.error)
+      })
+      const tx = db.transaction('entries', 'readwrite')
+      const store = tx.objectStore('entries')
+      if (replace) store.clear()
+      meals.forEach((m, i) =>
+        store.put({ ...m, id: `test-${i}-${m.name}`, date: today, fdcId: null, usdaDescription: '', loggedAt: new Date(Date.now() + i).toISOString() }),
+      )
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve
+        tx.onerror = () => reject(tx.error)
+      })
+      db.close()
+    },
+    { meals, replace },
+  )
+}
+
 if (!CHROME) {
   console.error('Chrome not found.')
   process.exit(1)
@@ -167,7 +205,8 @@ try {
   // Extras: Today shows targets, 200% text, offline banner
   await attempt('Extra: Today shows the calorie target', async () => {
     await page.getByRole('button', { name: 'Today' }).click()
-    check('Extra: Today shows the calorie target', await page.getByText('2,260').isVisible())
+    const card = await page.locator('.calorie-card').innerText()
+    check('Extra: Today shows the calorie target', /2,260\s*left/.test(card) && card.includes('Goal 2,260'), card.replace(/\s+/g, ' '))
     await page.waitForTimeout(400) // let the tab fade and the toast finish
     await shot(page, '08-today-targets')
   })
@@ -185,6 +224,54 @@ try {
     check('Extra: Offline banner appears', true)
     await shot(page, '10-offline')
     await context.setOffline(false)
+  })
+
+  // ---------- Step 3: Today screen (story 2), with sample meals put straight into storage ----------
+  await attempt('S2. Today with sample meals', async () => {
+    await seedEntries(page, SAMPLE_MEALS)
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'Today' }).click()
+    await page.waitForTimeout(300)
+    const calories = await page.locator('.calorie-card').innerText()
+    check('S2. Calories: 622 left, eaten 1,638, goal 2,260', /622\s*left/.test(calories) && calories.includes('1,638') && calories.includes('2,260'), calories.replace(/\s+/g, ' '))
+    check('S2. Food with no calorie data is noted', calories.includes('1 food has no calorie data'))
+    const nutrients = await page.locator('.nutrient-list').first().innerText()
+    check('S2. Hidden nutrient (sodium) is not on Today', !nutrients.includes('Sodium'))
+    check('S2. Saturated fat over limit shows "Over by 8.8 g" in text', nutrients.includes('Over by 8.8 g'))
+    check('S2. Over-limit bar uses the warning color', (await page.locator('.bar-fill.is-over').count()) >= 1)
+    check('S2. Added sugars notes 2 foods without data', nutrients.includes('2 foods without data'))
+    check('S2. Protein shows progress vs custom target 150', /Protein[\s\S]*\/ 150 g/.test(nutrients))
+    await shot(page, '11-today-with-meals', true)
+
+    const meals = await page.locator('.meal-card').allInnerTexts()
+    check('S2. Breakfast lists Eggs at 196 kcal', meals[0].includes('Eggs') && meals[0].includes('196 kcal'))
+    check('S2. Lunch total 870 kcal', meals[1].includes('870 kcal'))
+    check('S2. Dinner total 572 kcal', meals[2].includes('572 kcal'))
+    check('S2. Snack with no data shows n/a, not 0', meals[3].includes('Mystery bar') && meals[3].includes('n/a') && !meals[3].includes('0 kcal'))
+
+    await page.getByRole('button', { name: 'More nutrients' }).click()
+    const more = await page.locator('#more-nutrients').innerText()
+    check('S2. More nutrients shows vitamin D, calcium, iron, potassium with % DV', ['Vitamin D', 'Calcium', 'Iron', 'Potassium'].every((t) => more.includes(t)) && more.includes('% DV'))
+    await shot(page, '12-today-more-nutrients', true)
+
+    // Turn sodium back on: it reappears, over its limit, with text
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('switch', { name: /Sodium/ }).check()
+    await page.getByRole('button', { name: 'Today' }).click()
+    await page.waitForTimeout(300)
+    const withSodium = await page.locator('.nutrient-list').first().innerText()
+    check('S2. Sodium turned back on: "Over by 997 mg"', withSodium.includes('Sodium') && withSodium.includes('Over by 997 mg'))
+    check('S2. No sideways scrolling with meals', await noSideScroll())
+
+    // A nutrient none of the foods have data for shows "Not available", not 0
+    await seedEntries(page, [SAMPLE_MEALS[3]], true)
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.waitForTimeout(300)
+    const onlyBar = await page.locator('.nutrient-list').first().innerText()
+    check('S2. No data at all shows "Not available"', /Fiber\s*Not available/.test(onlyBar))
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+    check('S2. No sideways scrolling at 200% text (Today with data)', await noSideScroll())
+    await page.evaluate(() => (document.documentElement.style.fontSize = ''))
   })
 
   check('No errors in the browser console', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))

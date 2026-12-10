@@ -1,10 +1,11 @@
 // The app's data, loaded once from IndexedDB and shared with every screen.
 // Changes update the screen first, then save; if saving fails the change is rolled back.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { getAll, kvGet, kvSet, put, requestPersistentStorage, todayKey } from './db'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { getAll, getByDate, kvGet, kvSet, put, remove, requestPersistentStorage, todayKey } from './db'
 import { dailyTargets, type Profile, type TargetOverrides } from './goals'
 import type { NutrientKey, Targets } from './nutrients'
+import type { Entry } from './entries'
 
 export interface WeightEntry {
   date: string // YYYY-MM-DD
@@ -18,6 +19,8 @@ export interface AppData {
   passcode: string
   lastBackupAt: string | null // ISO date-time
   weights: WeightEntry[] // oldest first
+  today: string // YYYY-MM-DD the entries below belong to
+  entries: Entry[] // today's logged foods, oldest first
 }
 
 interface Store {
@@ -28,18 +31,28 @@ interface Store {
   setOverride: (key: keyof TargetOverrides, value: number | undefined) => Promise<void>
   setHidden: (hidden: NutrientKey[]) => Promise<void>
   setPasscode: (passcode: string) => Promise<void>
+  addEntries: (entries: Entry[]) => Promise<void>
+  removeEntry: (entry: Entry) => Promise<void>
+}
+
+const byLoggedAt = (a: Entry, b: Entry) => a.loggedAt.localeCompare(b.loggedAt)
+
+async function loadEntries(day: string): Promise<Entry[]> {
+  return (await getByDate<Entry>('entries', day)).sort(byLoggedAt)
 }
 
 const StoreContext = createContext<Store | null>(null)
 
 async function loadAll(): Promise<AppData> {
-  const [profile, overrides, hidden, passcode, lastBackupAt, weights] = await Promise.all([
+  const today = todayKey()
+  const [profile, overrides, hidden, passcode, lastBackupAt, weights, entries] = await Promise.all([
     kvGet<Profile>('profile'),
     kvGet<TargetOverrides>('overrides'),
     kvGet<NutrientKey[]>('hidden'),
     kvGet<string>('passcode'),
     kvGet<string>('lastBackupAt'),
     getAll<WeightEntry>('weights'),
+    loadEntries(today),
   ])
   return {
     profile: profile ?? null,
@@ -48,6 +61,8 @@ async function loadAll(): Promise<AppData> {
     passcode: passcode ?? '',
     lastBackupAt: lastBackupAt ?? null,
     weights: weights.sort((a, b) => a.date.localeCompare(b.date)),
+    today,
+    entries,
   }
 }
 
@@ -70,6 +85,28 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
     load()
     requestPersistentStorage()
   }, [load])
+
+  // A new day starts a fresh Today: when the app comes back to the front after midnight,
+  // load the new day's entries (the app often stays open in the background on the iPhone).
+  const loadedDay = useRef<string | null>(null)
+  loadedDay.current = data?.today ?? null
+  useEffect(() => {
+    const refreshDay = () => {
+      if (document.visibilityState !== 'visible') return
+      const day = todayKey()
+      if (!loadedDay.current || loadedDay.current === day) return
+      loadedDay.current = day
+      loadEntries(day)
+        .then((entries) => setData((cur) => (cur ? { ...cur, today: day, entries } : cur)))
+        .catch(console.error)
+    }
+    document.addEventListener('visibilitychange', refreshDay)
+    window.addEventListener('focus', refreshDay)
+    return () => {
+      document.removeEventListener('visibilitychange', refreshDay)
+      window.removeEventListener('focus', refreshDay)
+    }
+  }, [])
 
   // Optimistic update: show the change now, save it, undo it if the save fails.
   const update = useCallback(async (change: Partial<AppData>, save: () => Promise<unknown>) => {
@@ -111,6 +148,16 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
       },
       setHidden: async (hidden) => update({ hidden }, () => kvSet('hidden', hidden)),
       setPasscode: async (passcode) => update({ passcode }, () => kvSet('passcode', passcode)),
+      addEntries: async (added) => {
+        const entries = [...data.entries, ...added.filter((e) => e.date === data.today)].sort(byLoggedAt)
+        await update({ entries }, async () => {
+          for (const e of added) await put('entries', e)
+        })
+      },
+      removeEntry: async (entry) => {
+        const entries = data.entries.filter((e) => e.id !== entry.id)
+        await update({ entries }, () => remove('entries', entry.id))
+      },
     }
   }, [data, update])
 
