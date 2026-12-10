@@ -4,15 +4,34 @@ A personal food diary for my iPhone (home-screen web app). I describe a meal, AI
 the foods and amounts, USDA FoodData Central supplies every nutrient number, and my data
 stays on my phone. Brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
-Status: **Plan step 1 done (2026-12-09).** Worker live at https://food-log-api.eyuelkt.workers.dev
-and tested end to end. Next: the Sprint 1 app (stories 1, 2, 3, 8, 9).
+Status (2026-12-09): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 in
+progress: app shell and install (story 9) and Settings with profile and goals (story 1) built;
+Today (story 2), meal logging (story 3) and backup (story 8) next. Not yet on GitHub Pages.
 
 ## Folders
 
 | Folder | What it is | Where it runs |
 |---|---|---|
 | `worker/` | `food-log-api`, a Cloudflare Worker that holds the USDA key, calls Workers AI and checks the passcode | Cloudflare (free plan) |
-| *(app, coming next)* | React + TypeScript + Vite PWA | GitHub Pages |
+| `src/`, `public/` | The app: React + TypeScript + Vite, installable on the iPhone home screen | GitHub Pages (planned) |
+
+## Run the app on the laptop
+In the VS Code terminal, in the `food-log` folder:
+```powershell
+npm.cmd run dev
+```
+Open http://localhost:5173. Use this address (not the 4173 preview) to test meal lookups:
+the Worker only accepts the GitHub Pages site and localhost:5173.
+`npm.cmd run build` checks types and builds the site into `dist/`.
+
+## Test the app automatically
+With `npm.cmd run dev` running, in a second terminal:
+```powershell
+npm.cmd run test:ui
+```
+It opens a hidden copy of your installed Chrome at iPhone 16 size, runs the acceptance checks
+on an empty profile (your own data is never touched), and saves screenshots to `tests/output/`
+(gitignored). Uses `playwright-core` with the Chrome already on the laptop: no browser download.
 
 ## One-time setup (Windows, PowerShell)
 

@@ -1,0 +1,289 @@
+/* Forms: labels above fields, 48px inputs, inline errors, segmented choices, switches, rows. */
+
+.field {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field > label,
+.field > legend {
+  display: block;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  transition: border-color 150ms var(--ease);
+}
+
+.input-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.input-wrap.has-error {
+  border-color: var(--rose);
+}
+
+.input-wrap input,
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  font-size: 1rem; /* 16px+ stops iPhone zooming in on focus */
+}
+
+.input-wrap input:focus,
+.select:focus {
+  outline: none;
+}
+
+.suffix {
+  padding-right: var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.select {
+  width: 100%;
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.select:focus-visible {
+  border-color: var(--accent);
+}
+
+.field-hint {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.field-error {
+  margin-top: var(--space-1);
+  color: var(--rose);
+  font-size: 0.8125rem;
+}
+
+/* Message directly under a segmented control (its fieldset already has bottom spacing) */
+.field-error-tight {
+  margin-top: calc(-1 * var(--space-2));
+  margin-bottom: var(--space-3);
+}
+
+/* Segmented control */
+.segmented {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.segmented label {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+  transition: transform 100ms var(--ease);
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+  transition: background 150ms var(--ease), color 150ms var(--ease);
+}
+
+.segmented input:checked + span {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Rows (lists inside cards) */
+.rows {
+  margin: 0 -1.25rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.row-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.row-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Switch */
+.switch-row {
+  cursor: pointer;
+}
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 3.25rem;
+  height: 2rem;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 150ms var(--ease);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 150ms var(--ease), background 150ms var(--ease);
+}
+
+.switch:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch:checked::after {
+  transform: translateX(1.25rem);
+  background: var(--on-accent);
+}
+
+/* Section headings inside Settings */
+.section-title {
+  margin: var(--space-4) 0 var(--space-2);
+  padding: 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Big number (BMI, calories) */
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.link-btn {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Toast */
+.toast-region {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-3));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 28rem;
+  padding: var(--space-2) var(--space-3);
+  min-height: 3rem;
+  border-radius: var(--radius-field);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.9375rem;
+  pointer-events: auto;
+  animation: toast-in 200ms var(--ease);
+}
+
+.toast-action {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -13,6 +13,24 @@ App shows each food with its best match; I can pick another match, change grams,
 Nutrients for a food = per100g × grams / 100 (worked out in the app).
 ```
 
+## App (src/)
+
+| Folder / file | What it does |
+|---|---|
+| `main.tsx`, `App.tsx` | Start-up (theme, offline support), tabs (Today / Settings), loading and error screens |
+| `lib/db.ts` | IndexedDB on the phone: `kv` (profile, target overrides, hidden nutrients, passcode, last backup), `weights` (one per day), `entries` (logged foods, by date) |
+| `lib/store.tsx` | Loads all data once, shares it with every screen; changes show at once, save in the background, and roll back if saving fails |
+| `lib/goals.ts` | BMI, Mifflin-St Jeor calories, protein / fiber suggestions, FDA Daily Value targets (sources in the file) |
+| `lib/nutrients.ts` | The 11 tracked nutrients: label, unit, "get more" / "get less" / neutral, main or "More nutrients" |
+| `lib/api.ts` | Calls the Worker with the passcode; turns failures into friendly messages |
+| `lib/theme.ts`, `lib/platform.ts` | Appearance (Dark default) and small browser helpers (localStorage for screen-only settings) |
+| `screens/`, `settings/`, `components/` | Screens, the Settings cards, and shared pieces (header, tab bar, fields, toast, icons) |
+| `public/sw.js` | Offline: pages network-first with saved fallback, app files cache-first; Worker calls never cached |
+
+Targets: calories, protein and fiber are suggested and can be overridden (saved as overrides,
+"Use suggested" removes one). The rest follow FDA Daily Values, scaled by calories / 2,000 for
+carbs, fat, saturated fat and added sugars.
+
 ## Worker endpoints (all need `X-Passcode`)
 
 | Endpoint | Input | Output |

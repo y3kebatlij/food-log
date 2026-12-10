@@ -173,6 +173,9 @@ Target: Sprint 1 usable within about a week of approval.
 | 2026-12-09 | Worker lives in `worker/` with its own package.json, named `food-log-api` | App goes to GitHub Pages and Worker to Cloudflare; keeping them separate keeps each simple | One combined Worker serving the app (car-care-log style) |
 | 2026-12-09 | AI model is a one-line setting (`AI_MODEL`); try `@cf/meta/llama-3.1-8b-instruct-fast` first, fall back to `@cf/zai-org/glm-4.7-flash` | Cloudflare deprecated the other Llama 3.1 8B variants in 2026, and the `-fast` doc page now returns 404 (checked 2026-12-09) | Locking in one model |
 | 2026-12-09 | Keep `@cf/meta/llama-3.1-8b-instruct-fast` | Local test passed: the test meal split into 5 foods, each matched to USDA | Switching model now |
+| 2026-12-09 | No PWA plugin, icon library or storage helper: hand-written manifest, service worker, icons and IndexedDB wrapper | Fewer dependencies; same approach as car-care-log. Only React, Vite and TypeScript added | vite-plugin-pwa (could still add later) |
+| 2026-12-09 | Appearance setting (Dark / Light / Match phone), Dark by default | House style is dark-first; Windows light mode was showing the light theme | Always follow the device |
+| 2026-12-09 | Suggested protein 1.6 g/kg; fiber 14 g per 1,000 kcal; calorie floor 1,200 (women) / 1,500 (men); goal adjustment −500 / 0 / +300 kcal | Mid-range for active adults (AND/DC/ACSM 2016); Dietary Guidelines fiber rule; common safety floor | — |
 | 2026-12-09 | AI estimates grams; USDA gives nutrients per 100 g; the app multiplies | Keeps every number from USDA, and grams are easy to edit | AI-estimated nutrients |
 
 ## Sources

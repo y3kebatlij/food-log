@@ -1,0 +1,71 @@
+/* Design tokens: the whole look can be changed here (clean dark house style). */
+:root {
+  --bg: #0f1b24;
+  --surface: #162530;
+  --surface-2: #1e3140;
+  --border: #24384a;
+  --text: #e8eef2;
+  --text-muted: #8fa3b0;
+  --accent: #14b8a6;
+  --on-accent: #0f1b24;
+
+  /* Category markers (dots, badges, 4px left borders only) */
+  --cyan: #06b6d4;
+  --blue: #3b82f6;
+  --violet: #6366f1;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+
+  /* Warnings for "get less of" nutrients over their limit (always paired with text) */
+  --warn: #f59e0b;
+  --danger: #f43f5e;
+
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 1rem; /* 16 */
+  --space-4: 1.5rem; /* 24 */
+  --space-5: 2rem; /* 32 */
+
+  --radius-card: 16px;
+  --radius-field: 12px;
+  --radius-badge: 10px;
+  --radius-pill: 999px;
+
+  --font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Inter, sans-serif;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --tabbar-height: 3.5rem;
+
+  color-scheme: dark;
+}
+
+/* Light theme: chosen in Settings > Appearance, or "Match phone" when the phone is in light mode.
+   Dark is the default (house style). */
+:root[data-theme='light'] {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef2f5;
+  --border: #dbe3e9;
+  --text: #0f1b24;
+  --text-muted: #5b6b78;
+  --accent: #0d9488;
+  --on-accent: #ffffff;
+  --warn: #b45309;
+  --danger: #be123c;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --surface-2: #eef2f5;
+    --border: #dbe3e9;
+    --text: #0f1b24;
+    --text-muted: #5b6b78;
+    --accent: #0d9488;
+    --on-accent: #ffffff;
+    --warn: #b45309;
+    --danger: #be123c;
+    color-scheme: light;
+  }
+}

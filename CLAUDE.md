@@ -9,5 +9,13 @@
 - Rule: the AI only identifies foods and amounts; every nutrient number comes from USDA.
   Missing USDA values are `null` and shown as "not available", never 0.
 - The AI model name is the `AI_MODEL` var in worker/wrangler.jsonc.
-- Ask before adding any dependency. Approved so far: wrangler@4 (dev dependency in worker/, 2026-12-09).
+- Ask before adding any dependency. Approved so far: wrangler@4 (worker/, dev), react, react-dom,
+  vite, @vitejs/plugin-react, typescript, @types/react, @types/react-dom, playwright-core (dev,
+  uses installed Chrome) (2026-12-09).
+  Declined for now: vite-plugin-pwa, icon libraries, IndexedDB helpers (hand-written instead).
+- UI checks: run `npm.cmd run test:ui` (tests/ui-check.mjs, headless Chrome at iPhone 16 size)
+  and look at the screenshots in tests/output/ yourself before handing over. Extend the script
+  for each new story. Don't use the Chrome extension tools (permission prompts).
+- Test meal lookups at http://localhost:5173 (`npm.cmd run dev`); the Worker's CORS list only
+  allows that and the GitHub Pages origin.
 - Keep README.md, ARCHITECTURE.md and this file in step with the code.

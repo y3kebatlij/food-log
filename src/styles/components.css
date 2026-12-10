@@ -1,0 +1,133 @@
+/* Reusable pieces: cards, buttons, empty states. */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+}
+
+.card + .card,
+.stack > * + * {
+  margin-top: var(--space-3);
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.meta {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Buttons: instant press feedback ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 100ms var(--ease), opacity 100ms var(--ease), background 150ms var(--ease);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:active:not(:disabled),
+.tabbar button:active,
+.pressable:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* ---------- Loading skeletons ---------- */
+
+.skeleton {
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.skeleton-title {
+  width: 50%;
+  height: 2rem;
+  margin: calc(env(safe-area-inset-top) + var(--space-3)) 0 var(--space-4);
+  border-radius: var(--radius-badge);
+}
+
+.skeleton-card {
+  height: 9rem;
+  margin-bottom: var(--space-3);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  text-align: center;
+  padding: var(--space-5) var(--space-3);
+}
+
+.empty .empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--accent);
+  margin-bottom: var(--space-3);
+}
+
+.empty p {
+  margin: var(--space-2) 0 var(--space-4);
+}
