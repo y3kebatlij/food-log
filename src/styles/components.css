@@ -131,3 +131,10 @@
 .empty p {
   margin: var(--space-2) 0 var(--space-4);
 }
+
+/* Destructive action: outlined rose with a text label (never color alone) */
+.btn-danger {
+  background: transparent;
+  border-color: var(--rose);
+  color: var(--rose);
+}

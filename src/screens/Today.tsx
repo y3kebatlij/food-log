@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { InstallTip, OfflineBanner } from '../components/Banners'
 import { Icon } from '../components/Icon'
@@ -7,6 +7,8 @@ import { totals as sumTotals } from '../lib/entries'
 import { CalorieCard } from '../today/CalorieCard'
 import { NutrientBars } from '../today/NutrientBars'
 import { MealSections } from '../today/MealSections'
+import { FoodDetailSheet } from '../today/FoodDetailSheet'
+import type { Entry } from '../lib/entries'
 
 const dateLabel = () =>
   new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
@@ -15,6 +17,7 @@ const dateLabel = () =>
 export function Today({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { data, targets } = useStore()
   const totals = useMemo(() => sumTotals(data.entries), [data.entries])
+  const [openEntry, setOpenEntry] = useState<Entry | null>(null)
 
   return (
     <>
@@ -51,7 +54,8 @@ export function Today({ onOpenSettings }: { onOpenSettings: () => void }) {
       )}
 
       <h2 className="section-title">Meals</h2>
-      <MealSections entries={data.entries} />
+      <MealSections entries={data.entries} onOpen={setOpenEntry} />
+      <FoodDetailSheet entry={openEntry} onClose={() => setOpenEntry(null)} />
     </>
   )
 }

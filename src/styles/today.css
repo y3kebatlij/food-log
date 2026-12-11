@@ -176,3 +176,37 @@
 .today-section-gap {
   margin-top: var(--space-3);
 }
+
+/* Logged food rows open their details (delete lives there) */
+.food-row-btn {
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-chevron {
+  display: inline-flex;
+  margin-right: calc(-1 * var(--space-1));
+  color: var(--text-muted);
+}
+
+.detail-list {
+  margin: 0;
+}
+
+.detail-list > div {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.detail-list > div:first-child {
+  border-top: 0;
+}
+
+.detail-list dd {
+  margin: 2px 0 0;
+}

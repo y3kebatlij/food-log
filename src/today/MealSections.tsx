@@ -1,7 +1,9 @@
+import { Icon } from '../components/Icon'
 import { MEALS, nutrientOf, type Entry } from '../lib/entries'
 
 // Story 2: Breakfast / Lunch / Dinner / Snacks, each with its foods and calories.
-export function MealSections({ entries }: { entries: Entry[] }) {
+// Tapping a food opens its details, where it can be deleted.
+export function MealSections({ entries, onOpen }: { entries: Entry[]; onOpen: (entry: Entry) => void }) {
   return (
     <div className="stack">
       {MEALS.map((meal) => {
@@ -26,14 +28,19 @@ export function MealSections({ entries }: { entries: Entry[] }) {
                 {items.map((e) => {
                   const cal = nutrientOf(e, 'calories')
                   return (
-                    <li key={e.id} className="row">
-                      <span className="row-text">
-                        <span>{e.name}</span>
-                        <span className="meta">
-                          {e.amount} · {Math.round(e.grams)} g
+                    <li key={e.id}>
+                      <button type="button" className="row food-row-btn pressable" onClick={() => onOpen(e)}>
+                        <span className="row-text">
+                          <span>{e.name}</span>
+                          <span className="meta">
+                            {e.amount} · {Math.round(e.grams)} g
+                          </span>
                         </span>
-                      </span>
-                      <span className="row-value">{cal === null ? <span className="muted">n/a</span> : `${Math.round(cal)} kcal`}</span>
+                        <span className="row-value">{cal === null ? <span className="muted">n/a</span> : `${Math.round(cal)} kcal`}</span>
+                        <span className="row-chevron" aria-hidden="true">
+                          <Icon name="chevronRight" size={18} />
+                        </span>
+                      </button>
                     </li>
                   )
                 })}

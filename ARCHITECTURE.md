@@ -25,7 +25,7 @@ Nutrients for a food = per100g × grams / 100 (worked out in the app).
 | `log/` | Log a meal (story 3): `useMealDraft` (lookup → confirm → save; text kept on errors; per-row Retry), `LogMealSheet` (the + sheet), `FoodRow`, `MatchPicker` |
 | `lib/portions.ts` | Picks the USDA serving for "2 large eggs" (2 × 46 g); falls back to the AI's gram estimate only when no serving fits |
 | `components/Sheet.tsx` | Bottom sheet; kept in the page while closed so the meal box can be focused in the same tap (iPhone keyboard + mic) |
-| `today/` | Today screen pieces: calorie card, nutrient bars ("Over by …" text for limits), More nutrients (% DV), meal sections |
+| `today/` | Today screen pieces: calorie card, nutrient bars ("Over by …" text for limits), More nutrients (% DV), meal sections; tap a food for `FoodDetailSheet` (details + Delete with Undo) |
 | `lib/nutrients.ts` | The 11 tracked nutrients: label, unit, "get more" / "get less" / neutral, main or "More nutrients" |
 | `lib/api.ts` | Calls the Worker with the passcode; turns failures into friendly messages |
 | `lib/theme.ts`, `lib/platform.ts` | Appearance (Dark default) and small browser helpers (localStorage for screen-only settings) |
