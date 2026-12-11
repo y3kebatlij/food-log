@@ -69,6 +69,28 @@ export async function getByDate<T>(store: 'entries', date: string): Promise<T[]>
   return withStore<T[]>(store, 'readonly', (s) => s.index('date').getAll(date))
 }
 
+// Story 8: replace everything in one transaction, so a restore either fully happens or not at all.
+// `keepKv` keys (e.g. the passcode) survive the restore.
+export async function replaceAll(kv: Record<string, unknown>, weights: unknown[], entries: unknown[], keepKv: string[]): Promise<void> {
+  // Read what to keep first: awaiting inside the write transaction could let it auto-close.
+  const kept = await Promise.all(keepKv.map(async (k) => [k, await kvGet(k)] as const))
+  const db = await openDb()
+  const tx = db.transaction(['kv', 'weights', 'entries'], 'readwrite')
+  const kvStore = tx.objectStore('kv')
+  kvStore.clear()
+  tx.objectStore('weights').clear()
+  tx.objectStore('entries').clear()
+  for (const [k, v] of kept) if (v !== undefined) kvStore.put(v, k)
+  for (const [k, v] of Object.entries(kv)) if (v !== undefined && v !== null) kvStore.put(v, k)
+  for (const w of weights) tx.objectStore('weights').put(w)
+  for (const e of entries) tx.objectStore('entries').put(e)
+  await new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error)
+    tx.onabort = () => reject(tx.error ?? new Error('Restore was cancelled.'))
+  })
+}
+
 // Ask the browser not to clear our data under storage pressure (best effort).
 export function requestPersistentStorage(): void {
   navigator.storage?.persist?.().catch(() => undefined)

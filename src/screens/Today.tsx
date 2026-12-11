@@ -8,6 +8,7 @@ import { CalorieCard } from '../today/CalorieCard'
 import { NutrientBars } from '../today/NutrientBars'
 import { MealSections } from '../today/MealSections'
 import { FoodDetailSheet } from '../today/FoodDetailSheet'
+import { BackupReminder } from '../backup/BackupReminder'
 import type { Entry } from '../lib/entries'
 
 const dateLabel = () =>
@@ -32,6 +33,8 @@ export function Today({ onOpenSettings }: { onOpenSettings: () => void }) {
         <OfflineBanner />
         <InstallTip />
       </ScreenHeader>
+
+      <BackupReminder />
 
       {targets ? (
         <div className="stack">

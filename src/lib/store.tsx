@@ -6,6 +6,7 @@ import { getAll, getByDate, kvGet, kvSet, put, remove, requestPersistentStorage,
 import { dailyTargets, type Profile, type TargetOverrides } from './goals'
 import type { NutrientKey, Targets } from './nutrients'
 import type { Entry } from './entries'
+import { restoreBackup, type Backup } from './backup'
 
 export interface WeightEntry {
   date: string // YYYY-MM-DD
@@ -18,6 +19,8 @@ export interface AppData {
   hidden: NutrientKey[]
   passcode: string
   lastBackupAt: string | null // ISO date-time
+  firstUsedAt: string // ISO date-time; the backup reminder counts from here until the first backup
+  backupSnoozedUntil: string | null // ISO date-time; "Later" on the reminder
   weights: WeightEntry[] // oldest first
   today: string // YYYY-MM-DD the entries below belong to
   entries: Entry[] // today's logged foods, oldest first
@@ -33,6 +36,9 @@ interface Store {
   setPasscode: (passcode: string) => Promise<void>
   addEntries: (entries: Entry[]) => Promise<void>
   removeEntries: (ids: string[]) => Promise<void>
+  markBackedUp: () => Promise<void>
+  snoozeBackup: () => Promise<void>
+  restore: (backup: Backup) => Promise<void>
 }
 
 const byLoggedAt = (a: Entry, b: Entry) => a.loggedAt.localeCompare(b.loggedAt)
@@ -45,21 +51,30 @@ const StoreContext = createContext<Store | null>(null)
 
 async function loadAll(): Promise<AppData> {
   const today = todayKey()
-  const [profile, overrides, hidden, passcode, lastBackupAt, weights, entries] = await Promise.all([
+  const [profile, overrides, hidden, passcode, lastBackupAt, firstUsed, snoozed, weights, entries] = await Promise.all([
     kvGet<Profile>('profile'),
     kvGet<TargetOverrides>('overrides'),
     kvGet<NutrientKey[]>('hidden'),
     kvGet<string>('passcode'),
     kvGet<string>('lastBackupAt'),
+    kvGet<string>('firstUsedAt'),
+    kvGet<string>('backupSnoozedUntil'),
     getAll<WeightEntry>('weights'),
     loadEntries(today),
   ])
+  let firstUsedAt = firstUsed
+  if (!firstUsedAt) {
+    firstUsedAt = new Date().toISOString()
+    await kvSet('firstUsedAt', firstUsedAt)
+  }
   return {
     profile: profile ?? null,
     overrides: overrides ?? {},
     hidden: hidden ?? [],
     passcode: passcode ?? '',
     lastBackupAt: lastBackupAt ?? null,
+    firstUsedAt,
+    backupSnoozedUntil: snoozed ?? null,
     weights: weights.sort((a, b) => a.date.localeCompare(b.date)),
     today,
     entries,
@@ -166,6 +181,22 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
             for (const id of ids) await remove('entries', id)
           },
         )
+      },
+      markBackedUp: async () => {
+        const at = new Date().toISOString()
+        await update({ lastBackupAt: at, backupSnoozedUntil: null }, async () => {
+          await kvSet('lastBackupAt', at)
+          await kvSet('backupSnoozedUntil', null)
+        })
+      },
+      snoozeBackup: async () => {
+        const until = new Date(Date.now() + 86_400_000).toISOString()
+        await update({ backupSnoozedUntil: until }, () => kvSet('backupSnoozedUntil', until))
+      },
+      // Replace everything on the phone with the backup (the passcode stays), then reload.
+      restore: async (backup) => {
+        await restoreBackup(backup)
+        setData(await loadAll())
       },
     }
   }, [data, update])

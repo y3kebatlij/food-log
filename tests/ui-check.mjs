@@ -415,6 +415,143 @@ try {
     check('Delete: restored food is still there after a reload', (await page.locator('.meal-card').first().locator('.food-row-btn').count()) === before)
   })
 
+  // ---------- Story 8: backup ----------
+  const kv = (action, key, value) =>
+    page.evaluate(
+      async ({ action, key, value }) => {
+        const db = await new Promise((resolve, reject) => {
+          const req = indexedDB.open('food-log')
+          req.onsuccess = () => resolve(req.result)
+          req.onerror = () => reject(req.error)
+        })
+        const tx = db.transaction('kv', action === 'get' ? 'readonly' : 'readwrite')
+        const req = action === 'get' ? tx.objectStore('kv').get(key) : tx.objectStore('kv').put(value, key)
+        const result = await new Promise((resolve, reject) => {
+          tx.oncomplete = () => resolve(req.result)
+          tx.onerror = () => reject(tx.error)
+        })
+        db.close()
+        return result
+      },
+      { action, key, value },
+    )
+  const countEntries = () =>
+    page.evaluate(async () => {
+      const db = await new Promise((resolve) => {
+        const req = indexedDB.open('food-log')
+        req.onsuccess = () => resolve(req.result)
+      })
+      const n = await new Promise((resolve) => {
+        const req = db.transaction('entries').objectStore('entries').count()
+        req.onsuccess = () => resolve(req.result)
+      })
+      db.close()
+      return n
+    })
+  const goTo = async (tab) => {
+    await page.getByRole('button', { name: tab, exact: true }).click()
+    await page.waitForTimeout(250)
+  }
+
+  await attempt('8. Backup reminder after 7 days', async () => {
+    await kv('put', 'firstUsedAt', new Date(Date.now() - 10 * 86_400_000).toISOString())
+    await page.reload({ waitUntil: 'networkidle' })
+    await goTo('Today')
+    const reminder = page.getByText("You haven't backed up yet.")
+    check('8. Reminder shows on Today when there has been no backup for 7+ days', await reminder.isVisible())
+    await shot(page, '21-backup-reminder')
+    await page.getByRole('button', { name: 'Later' }).click()
+    check('8. "Later" hides the reminder', !(await reminder.isVisible()))
+    await page.reload({ waitUntil: 'networkidle' })
+    check('8. Reminder stays hidden for a day after "Later"', !(await page.getByText("You haven't backed up yet.").isVisible()))
+    await kv('put', 'backupSnoozedUntil', null) // bring it back for the next check
+    await page.reload({ waitUntil: 'networkidle' })
+  })
+
+  let backupPath = null
+  await attempt('8. Back up now (downloads)', async () => {
+    const stored = await countEntries()
+    await goTo('Settings')
+    await page.getByText('Last backup:').scrollIntoViewIfNeeded()
+    check('8. Settings shows "Last backup: Never" before the first backup', await page.getByText('Never', { exact: true }).isVisible())
+    await page.evaluate(() => {
+      navigator.canShare = () => false // laptop Chrome: test the download path
+    })
+    const downloads = []
+    page.on('download', (d) => downloads.push(d))
+    await page.getByRole('button', { name: 'Back up now' }).click()
+    await page.getByText('Backup downloaded').waitFor({ timeout: 5000 })
+    await page.waitForTimeout(500)
+    const names = downloads.map((d) => d.suggestedFilename()).sort()
+    const d = new Date()
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` // local date
+    check('8. Two files: backup .json and spreadsheet .csv', names.join(',') === `food-log-backup-${day}.json,food-log-export-${day}.csv`, names.join(', '))
+    const json = downloads.find((d) => d.suggestedFilename().endsWith('.json'))
+    const csv = downloads.find((d) => d.suggestedFilename().endsWith('.csv'))
+    backupPath = join(OUT, 'backup-test.json')
+    await json.saveAs(backupPath)
+    await csv.saveAs(join(OUT, 'backup-test.csv'))
+    const text = readFileSync(backupPath, 'utf8')
+    const backup = JSON.parse(text)
+    check('8. Backup holds every logged food', backup.data.entries.length === stored && stored > 0, `${backup.data.entries.length} of ${stored}`)
+    check('8. Backup holds profile, goals and weigh-ins', !!backup.data.profile && backup.data.weights.length > 0)
+    check('8. Passcode is never in the backup', !text.includes(readPasscode()) && !('passcode' in backup.data))
+    const lines = readFileSync(join(OUT, 'backup-test.csv'), 'utf8').replace(/^﻿/, '').trim().split(/\r\n/)
+    check('8. Spreadsheet: header plus one row per food', lines[0].startsWith('date,meal,food,amount,grams') && lines.length === stored + 1, `${lines.length - 1} rows`)
+    const noData = lines.find((l) => l.includes('Mystery bar'))
+    check('8. Spreadsheet leaves missing USDA values blank, not 0', !noData || /,,/.test(noData), noData ?? '')
+    check('8. "Last backup" updates to Today', (await page.locator('.backup-last').innerText()).includes('Today'))
+    await shot(page, '22-settings-backup', true)
+  })
+
+  await attempt('8. Back up now (iPhone Share sheet)', async () => {
+    await page.evaluate(() => {
+      window.__shared = null
+      navigator.canShare = () => true
+      navigator.share = async (data) => {
+        window.__shared = data.files.map((f) => f.name)
+      }
+    })
+    await page.getByRole('button', { name: 'Back up now' }).click()
+    await page.getByText('Backup ready. Keep it somewhere safe.').waitFor({ timeout: 5000 })
+    const shared = await page.evaluate(() => window.__shared)
+    check('8. On iPhone both files go to the Share sheet', Array.isArray(shared) && shared.length === 2, String(shared))
+  })
+
+  await attempt('8. Restore from backup', async () => {
+    const inBackup = JSON.parse(readFileSync(backupPath, 'utf8')).data.entries.length
+    await seedEntries(page, [SAMPLE_MEALS[0]].map((m) => ({ ...m, name: 'Added after backup' })))
+    const before = await countEntries()
+    await page.reload({ waitUntil: 'networkidle' })
+    await goTo('Settings')
+    await page.locator('input[type=file]').setInputFiles(backupPath)
+    const replace = page.getByRole('button', { name: 'Replace data on this phone' })
+    await replace.waitFor({ timeout: 3000 })
+    await page.waitForTimeout(300)
+    check('8. Restore asks first and shows what is in the file', await page.getByText(`${inBackup} foods`, { exact: false }).isVisible())
+    await shot(page, '23-restore-confirm')
+    await replace.click()
+    await page.getByText('Backup restored').waitFor({ timeout: 5000 })
+    check('8. Restore replaces the data with the backup', (await countEntries()) === inBackup, `${await countEntries()} vs ${inBackup}`)
+    check('8. Passcode is kept after a restore', (await kv('get', 'passcode')) === readPasscode())
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await page.waitForTimeout(500)
+    check('8. Undo brings back the data from before the restore', (await countEntries()) === before, `${await countEntries()} vs ${before}`)
+  })
+
+  await attempt('8. Wrong file is refused', async () => {
+    const entriesBefore = await countEntries()
+    await page.locator('input[type=file]').setInputFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') })
+    const msg = page.getByText("This isn't a Food Log backup file.", { exact: false })
+    await msg.waitFor({ timeout: 3000 })
+    check('8. A wrong file shows a friendly message and changes nothing', (await countEntries()) === entriesBefore)
+    await msg.scrollIntoViewIfNeeded()
+    await shot(page, '24-restore-wrong-file')
+    await goTo('Today')
+    check('8. Reminder is gone after a backup', !(await page.getByRole('button', { name: 'Later' }).isVisible()))
+    check('8. No sideways scrolling (Settings with backup)', await noSideScroll())
+  })
+
   check('No errors in the browser console', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
 } finally {
   await browser.close()

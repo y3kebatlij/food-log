@@ -18,7 +18,8 @@ Nutrients for a food = per100g × grams / 100 (worked out in the app).
 | Folder / file | What it does |
 |---|---|
 | `main.tsx`, `App.tsx` | Start-up (theme, offline support), tabs (Today / Settings), loading and error screens |
-| `lib/db.ts` | IndexedDB on the phone: `kv` (profile, target overrides, hidden nutrients, passcode, last backup), `weights` (one per day), `entries` (logged foods, by date) |
+| `lib/db.ts` | IndexedDB on the phone: `kv` (profile, target overrides, hidden nutrients, passcode, last backup, first-used date, reminder snooze), `weights` (one per day), `entries` (logged foods, by date). `replaceAll` swaps everything in one transaction for a restore |
+| `lib/backup.ts`, `backup/` | Story 8. Backup JSON `{ app: 'food-log', version: 1, exportedAt, data: { profile, overrides, hidden, weights, entries } }` (never the passcode) plus a CSV (one row per food, 12 nutrients, blank when USDA has none). Share sheet with both files, downloads where sharing isn't available. Restore checks the file, shows a summary sheet, keeps the passcode, offers Undo. `BackupReminder` on Today after 7 days without a backup (counted from first use); "Later" snoozes one day |
 | `lib/store.tsx` | Loads all data once (plus today's entries), shares it with every screen; changes show at once, save in the background, and roll back if saving fails. Reloads entries when the app returns to the front on a new day |
 | `lib/goals.ts` | BMI, Mifflin-St Jeor calories, protein / fiber suggestions, FDA Daily Value targets (sources in the file) |
 | `lib/entries.ts` | Logged-food shape (meal, name, amount, grams, USDA per-100 g nutrients), meal list, daily totals. A total keeps a count of foods with no USDA value, so "Not available" and "N foods without data" never turn into 0 |

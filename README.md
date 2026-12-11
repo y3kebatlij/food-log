@@ -4,10 +4,14 @@ A personal food diary for my iPhone (home-screen web app). I describe a meal, AI
 the foods and amounts, USDA FoodData Central supplies every nutrient number, and my data
 stays on my phone. Brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
-Status (2026-12-09): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 in
+Status (2026-12-10): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 in
 progress: app shell and install (story 9), Settings with profile and goals (story 1), the
-Today screen (story 2) and meal logging (story 3) built and tested; backup (story 8) and
-publishing to GitHub Pages next.
+Today screen (story 2), meal logging (story 3), deleting a logged food and backup / restore
+(story 8) built and tested; publishing to GitHub Pages next.
+
+Backup: Settings → "Back up now" makes `food-log-backup-YYYY-MM-DD.json` (restore from this)
+and `food-log-export-YYYY-MM-DD.csv` (spreadsheet). On the iPhone they go to the Share sheet:
+choose "Save to Files" (iCloud Drive). Never commit these files; `.gitignore` blocks them.
 
 ## Folders
 

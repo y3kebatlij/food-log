@@ -6,9 +6,10 @@ import { NutrientToggles } from '../settings/NutrientToggles'
 import { WeightHistory } from '../settings/WeightHistory'
 import { ConnectionCard } from '../settings/ConnectionCard'
 import { AppearanceCard } from '../settings/AppearanceCard'
+import { BackupCard } from '../backup/BackupCard'
 import { useStore } from '../lib/store'
 
-// Story 1 (profile and goals). Backup (story 8) is added in sprint step 5.
+// Story 1 (profile and goals) and story 8 (backup).
 export function Settings() {
   const { data } = useStore()
   return (
@@ -30,6 +31,9 @@ export function Settings() {
           </div>
         </>
       )}
+
+      <h2 className="section-title">Backup</h2>
+      <BackupCard />
 
       <h2 className="section-title">App</h2>
       <div className="stack">
