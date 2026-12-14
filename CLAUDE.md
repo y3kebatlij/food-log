@@ -1,6 +1,10 @@
 # Food Log: project notes for Claude
 
-- Brief (approved 2026-12-08): docs/PROJECT_BRIEF.md. Sprint 1 = stories 1, 2, 3, 8, 9.
+- Brief (approved 2026-12-08): docs/PROJECT_BRIEF.md. Sprint 1 = stories 1, 2, 3, 8, 9, plus delete a
+  logged food (2026-12-10). Reviewed 2026-12-13; fixes done.
+- Hosting: GitHub Pages under the `y3kebatlij` account (the Worker's ALLOWED_ORIGINS has
+  https://y3kebatlij.github.io). Commit email in this repo is the GitHub noreply address; never
+  commit with the personal email.
 - Personal app, one user (me), iPhone home-screen PWA. Clean dark mobile-first house style.
 - Food logs, profile and goals live only on the phone (IndexedDB). Never commit food data,
   backups or exports. The repo will be public: no keys or personal data in code.
@@ -13,7 +17,7 @@
   vite, @vitejs/plugin-react, typescript, @types/react, @types/react-dom, playwright-core (dev,
   uses installed Chrome) (2026-12-09).
   Declined for now: vite-plugin-pwa, icon libraries, IndexedDB helpers (hand-written instead).
-- UI checks: run `npm.cmd run test:ui` (tests/ui-check.mjs, headless Chrome at iPhone 16 size)
+- UI checks: run `npm.cmd run build`, then `npm.cmd run test:ui` (the offline check serves dist/) (tests/ui-check.mjs, headless Chrome at iPhone 16 size)
   and look at the screenshots in tests/output/ yourself before handing over. Extend the script
   for each new story. Don't use the Chrome extension tools (permission prompts).
 - Test meal lookups at http://localhost:5173 (`npm.cmd run dev`); the Worker's CORS list only

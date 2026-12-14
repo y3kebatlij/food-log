@@ -137,7 +137,8 @@ export async function readBackup(file: File): Promise<Backup> {
     d &&
     Array.isArray(d.entries) &&
     Array.isArray(d.weights) &&
-    d.entries.every((e) => e && typeof e.id === 'string' && typeof e.date === 'string' && typeof e.grams === 'number' && e.per100g)
+    d.entries.every((e) => e && typeof e.id === 'string' && typeof e.date === 'string' && typeof e.grams === 'number' && e.per100g) &&
+    d.weights.every((w) => w && typeof w.date === 'string' && typeof w.lb === 'number' && Number.isFinite(w.lb))
   if (!looksRight) throw new BackupError("This isn't a Food Log backup file. Choose the .json file from Export.")
   return b as Backup
 }

@@ -30,7 +30,7 @@ export function MatchPicker({
                 <span>{m.description}</span>
                 <span className="meta">{m.dataType}</span>
               </span>
-              <span className="row-value meta">{m.per100g.calories === null ? 'n/a' : `${Math.round(m.per100g.calories)} kcal`}</span>
+              <span className="row-value meta">{m.per100g.calories === null ? 'not available' : `${Math.round(m.per100g.calories)} kcal`}</span>
             </button>
           </li>
         ))}

@@ -80,15 +80,28 @@ export async function replaceAll(kv: Record<string, unknown>, weights: unknown[]
   kvStore.clear()
   tx.objectStore('weights').clear()
   tx.objectStore('entries').clear()
-  for (const [k, v] of kept) if (v !== undefined) kvStore.put(v, k)
-  for (const [k, v] of Object.entries(kv)) if (v !== undefined && v !== null) kvStore.put(v, k)
-  for (const w of weights) tx.objectStore('weights').put(w)
-  for (const e of entries) tx.objectStore('entries').put(e)
-  await new Promise<void>((resolve, reject) => {
+  const done = new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error)
     tx.onabort = () => reject(tx.error ?? new Error('Restore was cancelled.'))
   })
+  try {
+    for (const [k, v] of kept) if (v !== undefined) kvStore.put(v, k)
+    for (const [k, v] of Object.entries(kv)) if (v !== undefined && v !== null) kvStore.put(v, k)
+    for (const w of weights) tx.objectStore('weights').put(w)
+    for (const e of entries) tx.objectStore('entries').put(e)
+  } catch (err) {
+    // A bad record (e.g. no key) throws here, after the clears were queued. Abort so the
+    // clears are rolled back too and the old data stays exactly as it was.
+    try {
+      tx.abort()
+    } catch {
+      // Already aborted by the browser: nothing to undo.
+    }
+    await done.catch(() => undefined)
+    throw err
+  }
+  await done
 }
 
 // Ask the browser not to clear our data under storage pressure (best effort).

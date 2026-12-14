@@ -95,9 +95,9 @@ export function FoodRow({
 
           <p className="food-facts">
             {row.unit !== GRAMS && grams > 0 && <span className="meta">{formatAmount(grams)} g · </span>}
-            <span>{kcal === null ? 'Calories n/a' : `${Math.round(kcal)} kcal`}</span>
+            <span>{kcal === null ? 'Calories not available' : `${Math.round(kcal)} kcal`}</span>
             <span className="meta"> · </span>
-            <span>{protein === null ? 'protein n/a' : `${formatAmount(protein)} g protein`}</span>
+            <span>{protein === null ? 'protein not available' : `${formatAmount(protein)} g protein`}</span>
           </p>
         </>
       )}

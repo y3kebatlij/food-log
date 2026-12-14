@@ -2,7 +2,7 @@
 
 Status: Approved on 2026-12-08
 Type: Personal app
-Last updated: 2026-12-08
+Last updated: 2026-12-13
 
 ## 1. Discovery
 
@@ -138,7 +138,7 @@ As a user, I want my data on my phone with a backup.
 - **Stack:** React + TypeScript + Vite, built as an installable web app (PWA), per BUILD_STANDARDS. It's an interactive app that needs no server of its own.
 - **Where it lives:** GitHub Pages (free, public repo, code only). A small Cloudflare Worker calls Workers AI and holds the USDA key, because anything in the website itself is public.
 - **Worker protection:** the Worker only answers requests carrying a private passcode you enter once in the app's Settings, so strangers can't use up your free AI quota.
-- **Data and secrets:** all food logs, profile and goals are stored on the iPhone (IndexedDB) and never go to GitHub. Only the meal text or photo passes through your own Worker to Cloudflare's AI (not kept, not used for training), and food names go to USDA for lookup. Keys live in Cloudflare's secret settings, with `.env` gitignored locally.
+- **Data and secrets:** all food logs, profile and goals are stored on the iPhone (IndexedDB) and never go to GitHub. Only the meal text or photo passes through your own Worker to Cloudflare's AI (not kept, not used for training), and food names go to USDA for lookup. Keys live in Cloudflare's secret settings, with `worker/.dev.vars` gitignored locally.
 - **Possible new dependencies (each needs your OK at build time):** a PWA plugin for Vite (install and offline support); later, a barcode-scanning library (Safari doesn't scan barcodes natively).
 - **Cost:** $0 (checked 2026-12-08). Stay on the Workers **Free** plan: there, going over the AI allowance just fails until the reset, while the paid plan would bill beyond it. USDA key is free.
 - **Risks:**
@@ -176,11 +176,15 @@ Target: Sprint 1 usable within about a week of approval.
 | 2026-12-09 | No PWA plugin, icon library or storage helper: hand-written manifest, service worker, icons and IndexedDB wrapper | Fewer dependencies; same approach as car-care-log. Only React, Vite and TypeScript added | vite-plugin-pwa (could still add later) |
 | 2026-12-09 | Appearance setting (Dark / Light / Match phone), Dark by default | House style is dark-first; Windows light mode was showing the light theme | Always follow the device |
 | 2026-12-09 | Suggested protein 1.6 g/kg; fiber 14 g per 1,000 kcal; calorie floor 1,200 (women) / 1,500 (men); goal adjustment −500 / 0 / +300 kcal | Mid-range for active adults (AND/DC/ACSM 2016); Dietary Guidelines fiber rule; common safety floor | — |
-| 2026-12-10 | Backup = Share sheet with a .json (restore) and a .csv (spreadsheet); restore replaces everything, keeps the passcode, with Undo; reminder after 7 days, "Later" = 1 day | One tap to Files / iCloud Drive on iPhone; the passcode is a secret and backups may sit in iCloud | Automatic cloud backup (needs an account/server); merging on restore (risk of duplicates) |
-| 2026-12-10 | Added "delete a logged food" to Sprint 1 (tap a food on Today → details → Delete, with Undo) | Needed for daily use; only Undo-right-after-save existed | Later sprint |
 | 2026-12-09 | Amounts come from USDA servings (`/portions`); AI grams only as fallback | AI guessed 140-180 g for two eggs; USDA "1 large" = 46 g gives 92 g (tested live) | Trusting AI grams |
 | 2026-12-09 | Re-rank USDA matches; AI asked for natural units and "raw" for fresh produce | Live test matched "a banana" to banana powder | USDA order as-is |
 | 2026-12-09 | AI estimates grams; USDA gives nutrients per 100 g; the app multiplies | Keeps every number from USDA, and grams are easy to edit | AI-estimated nutrients |
+| 2026-12-09 | Automated UI checks with `playwright-core` (dev only), driving the Chrome already on the laptop | Claude checks each story and its screenshots before handover; no browser download | Manual checklists; full Playwright (downloads its own browsers); Chrome extension (permission prompts) |
+| 2026-12-10 | Backup = Share sheet with a .json (restore) and a .csv (spreadsheet); restore replaces everything, keeps the passcode, with Undo; reminder after 7 days, "Later" = 1 day | One tap to Files / iCloud Drive on iPhone; the passcode is a secret and backups may sit in iCloud | Automatic cloud backup (needs an account/server); merging on restore (risk of duplicates) |
+| 2026-12-10 | Added "delete a logged food" to Sprint 1 (tap a food on Today → details → Delete, with Undo) | Needed for daily use; only Undo-right-after-save existed | Later sprint |
+| 2026-12-13 | Sprint 1 review fixes: offline first launch saves all app files on install; Save button never counts missing calories as 0; "not available" wording everywhere; damaged backups refused before anything is cleared, and restore rolls back on any error | Reviewer agent findings (2026-12-13) | Publishing first, fixing later |
+| 2026-12-13 | Host on GitHub Pages under the `y3kebatlij` account | The Worker already allows `https://y3kebatlij.github.io`; same account as SportZone and GunnersNews247 | `eyuel1424` (would need a Worker CORS change) |
+| 2026-12-13 | Commits use the GitHub noreply email; the 6 existing commits were rewritten to it before the first push | The repo will be public and commit emails are visible to anyone | Keep the personal email in history |
 
 ## Sources
 

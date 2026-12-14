@@ -269,7 +269,7 @@ try {
     check('S2. Breakfast lists Eggs at 196 kcal', meals[0].includes('Eggs') && meals[0].includes('196 kcal'))
     check('S2. Lunch total 870 kcal', meals[1].includes('870 kcal'))
     check('S2. Dinner total 572 kcal', meals[2].includes('572 kcal'))
-    check('S2. Snack with no data shows n/a, not 0', meals[3].includes('Mystery bar') && meals[3].includes('n/a') && !meals[3].includes('0 kcal'))
+    check('S2. Snack with no data shows "not available", not 0', meals[3].includes('Mystery bar') && meals[3].includes('not available') && !meals[3].includes('0 kcal'))
 
     await page.getByRole('button', { name: 'More nutrients' }).click()
     const more = await page.locator('#more-nutrients').innerText()
@@ -320,7 +320,7 @@ try {
     check('S3. Eggs matched to USDA with amount from USDA serving (2 x large = 92 g)', (await eggs.locator('input').inputValue()) === '2' && (await eggs.locator('select').inputValue()) === 'large' && (await eggs.innerText()).includes('92 g'))
     check('S3. Calories and protein from USDA (180 kcal, 13 g)', (await eggs.innerText()).includes('180 kcal') && (await eggs.innerText()).includes('13 g protein'))
     const coffee = cards.filter({ hasText: 'Coffee' })
-    check('S3. Missing USDA value shows "n/a", not 0', (await coffee.innerText()).includes('protein n/a'))
+    check('S3. Missing USDA value shows "not available", not 0', (await coffee.innerText()).includes('protein not available'))
     const sauce = cards.filter({ hasText: 'Mystery sauce' })
     check('S3. Failed lookup shows Retry on that row only', await sauce.getByRole('button', { name: 'Retry' }).isVisible())
     check('S3. Save blocked until it is fixed or removed', await page.getByRole('button', { name: /Save to Lunch/ }).isDisabled())
@@ -369,6 +369,31 @@ try {
     await context.setOffline(false)
     await page.unrouteAll({ behavior: 'ignoreErrors' })
     await page.getByRole('button', { name: 'Close' }).first().click()
+  })
+
+  // Review fix (2026-12-13): a food with no USDA calorie value must never count as 0 on the Save button.
+  await attempt('S3. Save button with missing calories', async () => {
+    await mockWorker(page)
+    const noCal = { name: 'mystery bar', quantity: 1, unit: 'bar', grams: 50, usdaQuery: 'bar', matches: [match(6, 'Bar, unknown', n(null, 20, null, null, null, null, null, null, null, null, null, null))] }
+    await page.route(`${WORKER}/parse`, (route) =>
+      route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ foods: [MOCK_FOODS[0], noCal] }) }),
+    )
+    await page.getByRole('button', { name: 'Log a meal' }).click()
+    await page.getByRole('radio', { name: 'Snacks' }).check()
+    await page.getByLabel('Describe your meal').fill('two eggs and a mystery bar')
+    await page.getByRole('button', { name: 'Find foods' }).click()
+    await page.getByText('Check what was understood').waitFor({ timeout: 10000 })
+    const save = page.getByRole('button', { name: /Save to Snacks/ })
+    check('S3. Save total leaves out the food without calories (eggs only: 180 kcal)', (await save.innerText()).includes('180 kcal'), await save.innerText())
+    check('S3. A note says calories are not available for 1 food', await page.getByText('Calories not available for 1 food').isVisible())
+    await shot(page, '17b-log-missing-calories')
+    await page.getByRole('button', { name: 'Remove Eggs' }).click()
+    check('S3. Only foods without calories: button says "calories not available", not 0 kcal', (await save.innerText()).includes('calories not available') && !(await save.innerText()).includes('0 kcal'), await save.innerText())
+    // Closing keeps a half-finished meal on purpose; go back to the text step so the next test starts clean.
+    await page.getByRole('button', { name: 'Edit text' }).click()
+    await page.getByLabel('Describe your meal').fill('')
+    await page.getByRole('button', { name: 'Close' }).first().click()
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
   })
 
   await attempt('S3. Real lookup (live Worker, AI and USDA)', async () => {
@@ -550,6 +575,50 @@ try {
     await goTo('Today')
     check('8. Reminder is gone after a backup', !(await page.getByRole('button', { name: 'Later' }).isVisible()))
     check('8. No sideways scrolling (Settings with backup)', await noSideScroll())
+  })
+
+  // Review fix (2026-12-13): a damaged backup (here, a weigh-in with no date) is refused before anything is cleared.
+  await attempt('8. Damaged backup is refused', async () => {
+    await goTo('Settings')
+    const entriesBefore = await countEntries()
+    const broken = JSON.parse(readFileSync(backupPath, 'utf8'))
+    broken.data.weights = [{ lb: 170 }]
+    await page.locator('input[type=file]').setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(broken)) })
+    await page.waitForTimeout(800)
+    const refused = (await page.getByText("This isn't a Food Log backup file.", { exact: false }).isVisible()) && !(await page.getByRole('button', { name: 'Replace data on this phone' }).isVisible())
+    check('8. A damaged backup is refused (no "Replace" offered) and changes nothing', refused && (await countEntries()) === entriesBefore, `${await countEntries()} vs ${entriesBefore}`)
+  })
+
+  // Review fix (2026-12-13): the BUILT app (dist/, where the service worker runs) must open
+  // offline on its very first offline launch. Served locally with Vite's preview server.
+  await attempt('9. Built app opens offline on first launch', async () => {
+    const root = join(import.meta.dirname, '..')
+    if (!existsSync(join(root, 'dist', 'index.html'))) throw new Error('dist/ is missing: run npm.cmd run build first')
+    const { preview } = await import('vite')
+    const server = await preview({ root, logLevel: 'silent', preview: { port: 4174, strictPort: true } })
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+    try {
+      const p = await ctx.newPage()
+      await p.goto('http://localhost:4174/', { waitUntil: 'networkidle' })
+      await p.evaluate(() => navigator.serviceWorker.ready)
+      const saved = await p.evaluate(async () => {
+        const keys = await caches.keys()
+        const cache = await caches.open('food-log-v2')
+        const urls = (await cache.keys()).map((r) => r.url)
+        return { keys, js: urls.some((u) => /\/assets\/.+\.js$/.test(u)), css: urls.some((u) => /\/assets\/.+\.css$/.test(u)) }
+      })
+      check('9. On install, the app JS and CSS are saved for offline', saved.js && saved.css, JSON.stringify(saved))
+      await ctx.setOffline(true)
+      const offline = await ctx.newPage()
+      await offline.goto('http://localhost:4174/')
+      await offline.locator('#root > *').first().waitFor({ timeout: 5000 })
+      const text = await offline.locator('#root').innerText()
+      check('9. Offline first launch shows the app, not a blank screen', text.trim().length > 20, `${text.trim().length} characters`)
+      await shot(offline, '25-offline-first-launch')
+    } finally {
+      await ctx.close()
+      await server.close()
+    }
   })
 
   check('No errors in the browser console', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))

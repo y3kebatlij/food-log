@@ -60,12 +60,23 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
   const pickingRow = draft.rows.find((r) => r.key === picking) ?? null
   const reviewing = draft.phase === 'review'
   const mealLabel = MEALS.find((m) => m.id === draft.meal)?.label ?? ''
-  const totalKcal = Math.round(
-    draft.rows.reduce((sum, r) => {
-      const kcal = r.matches[r.matchIndex]?.per100g.calories
-      return sum + (kcal ? (kcal * draft.gramsOf(r)) / 100 : 0)
-    }, 0),
-  )
+  // Total calories for the Save button. A matched food with no USDA calorie value is counted
+  // as "not available", never as 0 (project rule); rows with no match yet can't be saved anyway.
+  let knownKcal = 0
+  let kcalKnownRows = 0
+  let kcalMissingRows = 0
+  for (const r of draft.rows) {
+    const match = r.matches[r.matchIndex]
+    if (!match) continue
+    const kcal = match.per100g.calories
+    if (kcal === null || kcal === undefined) kcalMissingRows++
+    else {
+      knownKcal += (kcal * draft.gramsOf(r)) / 100
+      kcalKnownRows++
+    }
+  }
+  const totalKcal = Math.round(knownKcal)
+  const kcalLabel = kcalKnownRows === 0 && kcalMissingRows > 0 ? 'calories not available' : `${totalKcal.toLocaleString()} kcal`
 
   const footer = reviewing ? (
     <>
@@ -75,8 +86,14 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
           {draft.unsaveableCount === 1 ? 'it' : 'them'}.
         </p>
       )}
+      {kcalMissingRows > 0 && kcalKnownRows > 0 && (
+        <p className="meta footer-note">
+          Calories not available for {kcalMissingRows === 1 ? '1 food' : `${kcalMissingRows} foods`}, so the total leaves{' '}
+          {kcalMissingRows === 1 ? 'it' : 'them'} out.
+        </p>
+      )}
       <button type="button" className="btn btn-primary btn-block" disabled={!draft.canSave} onClick={save}>
-        Save to {mealLabel} · {totalKcal.toLocaleString()} kcal
+        Save to {mealLabel} · {kcalLabel}
       </button>
     </>
   ) : (

@@ -11,7 +11,7 @@ export function MealSections({ entries, onOpen }: { entries: Entry[]; onOpen: (e
         const known = items.map((e) => nutrientOf(e, 'calories')).filter((v): v is number => v !== null)
         const kcal = Math.round(known.reduce((sum, v) => sum + v, 0))
         // No calorie data for any food in this meal: say so, never "0 kcal".
-        const kcalLabel = items.length === 0 ? '' : known.length === 0 ? 'n/a' : `${kcal.toLocaleString()} kcal`
+        const kcalLabel = items.length === 0 ? '' : known.length === 0 ? 'not available' : `${kcal.toLocaleString()} kcal`
         return (
           <section key={meal.id} className="card meal-card" style={{ borderLeftColor: meal.color }} aria-labelledby={`meal-${meal.id}`}>
             <div className="meal-head">
@@ -36,7 +36,7 @@ export function MealSections({ entries, onOpen }: { entries: Entry[]; onOpen: (e
                             {e.amount} · {Math.round(e.grams)} g
                           </span>
                         </span>
-                        <span className="row-value">{cal === null ? <span className="muted">n/a</span> : `${Math.round(cal)} kcal`}</span>
+                        <span className="row-value">{cal === null ? <span className="muted">not available</span> : `${Math.round(cal)} kcal`}</span>
                         <span className="row-chevron" aria-hidden="true">
                           <Icon name="chevronRight" size={18} />
                         </span>
