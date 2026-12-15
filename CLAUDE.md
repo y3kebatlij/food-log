@@ -2,12 +2,13 @@
 
 - Brief (approved 2026-12-08): docs/PROJECT_BRIEF.md. Sprint 1 = stories 1, 2, 3, 8, 9, plus delete a
   logged food (2026-12-10). Reviewed 2026-12-13; fixes done.
-- Hosting: GitHub Pages under the `y3kebatlij` account (the Worker's ALLOWED_ORIGINS has
-  https://y3kebatlij.github.io). Commit email in this repo is the GitHub noreply address; never
+- Live: https://y3kebatlij.github.io/food-log/ (public repo y3kebatlij/food-log). Every push to main
+  publishes it via .github/workflows/deploy.yml, so ask before pushing. The Worker's ALLOWED_ORIGINS has
+  https://y3kebatlij.github.io. Commit email in this repo is the GitHub noreply address; never
   commit with the personal email.
 - Personal app, one user (me), iPhone home-screen PWA. Clean dark mobile-first house style.
 - Food logs, profile and goals live only on the phone (IndexedDB). Never commit food data,
-  backups or exports. The repo will be public: no keys or personal data in code.
+  backups or exports. The repo is public: no keys or personal data in code.
 - `worker/` is the Cloudflare Worker `food-log-api`. Secrets USDA_API_KEY and APP_PASSCODE
   are Worker secrets (and worker/.dev.vars locally). Every request needs the `X-Passcode` header.
 - Rule: the AI only identifies foods and amounts; every nutrient number comes from USDA.

@@ -4,11 +4,12 @@ A personal food diary for my iPhone (home-screen web app). I describe a meal, AI
 the foods and amounts, USDA FoodData Central supplies every nutrient number, and my data
 stays on my phone. Brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
-Status (2026-12-13): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 built
-and reviewed: app shell and install (story 9), Settings with profile and goals (story 1), the
+**Live app: https://y3kebatlij.github.io/food-log/**
+
+Status (2026-12-15): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 built,
+reviewed and published: app shell and install (story 9), Settings with profile and goals (story 1), the
 Today screen (story 2), meal logging (story 3), deleting a logged food and backup / restore
-(story 8), plus the review fixes. Next: publish to GitHub Pages under the `y3kebatlij` account,
-then the real-iPhone check.
+(story 8), plus the review fixes. Next: the real-iPhone check, then log a real day.
 
 Backup: Settings → "Back up now" makes `food-log-backup-YYYY-MM-DD.json` (restore from this)
 and `food-log-export-YYYY-MM-DD.csv` (spreadsheet). On the iPhone they go to the Share sheet:
@@ -19,7 +20,7 @@ choose "Save to Files" (iCloud Drive). Never commit these files; `.gitignore` bl
 | Folder | What it is | Where it runs |
 |---|---|---|
 | `worker/` | `food-log-api`, a Cloudflare Worker that holds the USDA key, calls Workers AI and checks the passcode | Cloudflare (free plan) |
-| `src/`, `public/` | The app: React + TypeScript + Vite, installable on the iPhone home screen | GitHub Pages, `y3kebatlij` account (planned) |
+| `src/`, `public/` | The app: React + TypeScript + Vite, installable on the iPhone home screen | GitHub Pages, `y3kebatlij` account |
 
 ## Run the app on the laptop
 In the VS Code terminal, in the `food-log` folder:
@@ -43,6 +44,12 @@ on an empty profile (your own data is never touched), and saves screenshots to `
 Most checks use the dev server, where offline support is switched off. The offline check
 serves the **built** app from `dist/` on port 4174, so run `npm.cmd run build` first.
 Home-screen install itself can only be checked on the iPhone.
+
+## Publish a change
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the app and publishes it
+to GitHub Pages in about a minute. Progress: https://github.com/y3kebatlij/food-log/actions
+This publishes the app only. Worker changes are deployed separately (`npx.cmd wrangler deploy`
+in `worker/`).
 
 ## One-time setup (Windows, PowerShell)
 

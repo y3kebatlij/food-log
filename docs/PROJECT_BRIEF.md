@@ -2,7 +2,7 @@
 
 Status: Approved on 2026-12-08
 Type: Personal app
-Last updated: 2026-12-13
+Last updated: 2026-12-15
 
 ## 1. Discovery
 
@@ -185,6 +185,7 @@ Target: Sprint 1 usable within about a week of approval.
 | 2026-12-13 | Sprint 1 review fixes: offline first launch saves all app files on install; Save button never counts missing calories as 0; "not available" wording everywhere; damaged backups refused before anything is cleared, and restore rolls back on any error | Reviewer agent findings (2026-12-13) | Publishing first, fixing later |
 | 2026-12-13 | Host on GitHub Pages under the `y3kebatlij` account | The Worker already allows `https://y3kebatlij.github.io`; same account as SportZone and GunnersNews247 | `eyuel1424` (would need a Worker CORS change) |
 | 2026-12-13 | Commits use the GitHub noreply email; the 6 existing commits were rewritten to it before the first push | The repo will be public and commit emails are visible to anyone | Keep the personal email in history |
+| 2026-12-15 | Published: public repo `y3kebatlij/food-log`, deployed by GitHub Actions on every push to `main` | Free for public repos (GitHub docs checked 2026-12-15); no manual upload steps | Pushing a built `gh-pages` branch by hand |
 
 ## Sources
 
