@@ -6,11 +6,11 @@ stays on my phone. Brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
 **Live app: https://y3kebatlij.github.io/food-log/**
 
-Status (2026-12-15): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 built,
+Status (2026-12-16): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 built,
 reviewed and published: app shell and install (story 9), Settings with profile and goals (story 1), the
 Today screen (story 2), meal logging (story 3), deleting a logged food and backup / restore
 (story 8), plus the review fixes. Sprint 1 is done.
-Sprint 2 (daily foods and easy portions) is built. Next: Sprint 3 (photo).
+Sprint 2 (daily foods and easy portions) is done. Next: Sprint 3 (photo).
 
 Backup: Settings → "Back up now" makes `food-log-backup-YYYY-MM-DD.json` (restore from this)
 and `food-log-export-YYYY-MM-DD.csv` (spreadsheet). On the iPhone they go to the Share sheet:

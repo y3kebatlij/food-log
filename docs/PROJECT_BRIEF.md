@@ -103,21 +103,21 @@ As a user, I want to say what I ate so logging takes seconds.
 As a user, I want my everyday foods and amounts ready to tap, so logging is quick and correct.
 
 **A. Easy amounts**
-- [ ] Each food has large − / + buttons, and I can still type a number.
-- [ ] Steps suit the unit: eggs, scoops and pieces by 1; cups, bowls and servings by ½; grams by 25.
-- [ ] Units are in plain words; odd USDA labels ("linear inch", "dry, yields") are hidden.
-- [ ] Foods USDA measures in cups also offer "bowl", using my own bowl size from Settings (1½ cups to start).
-- [ ] Protein powder counts in scoops, with "Mixed with" water or a choice of milks.
+- [x] Each food has large − / + buttons, and I can still type a number.
+- [x] Steps suit the unit: eggs, scoops and pieces by 1; cups, bowls and servings by ½; grams by 25.
+- [x] Units are in plain words; odd USDA labels ("linear inch", "dry, yields") are hidden.
+- [x] Foods USDA measures in cups also offer "bowl", using my own bowl size from Settings (1½ cups to start).
+- [x] Protein powder counts in scoops, with "Mixed with" water or a choice of milks.
 
 **B. Better matches**
-- [ ] Dishes stay one food (chicken noodle soup; chicken, fish or beef with rice).
-- [ ] "Oats" means cooked oatmeal with milk; I can switch to water, other milk, or dry.
-- [ ] My examples are automated checks: eggs, protein shake, soup, oats, pasta, macaroni, croissant.
+- [x] Dishes stay one food (chicken noodle soup; chicken, fish or beef with rice).
+- [x] "Oats" means cooked oatmeal with milk; I can switch to water, other milk, or dry.
+- [x] My examples are automated checks: eggs, protein shake, soup, oats, pasta, macaroni, croissant.
 
 **C. My daily foods** (part of story 6)
-- [ ] "+" lists foods I've logged before, most used first, and a built-in list of common foods.
-- [ ] One tap adds a food with my last amount; then − / + adjusts it.
-- [ ] It remembers the USDA match I picked, and adding works offline.
+- [x] "+" lists foods I've logged before, most used first, and a built-in list of common foods.
+- [x] One tap adds a food with my last amount; then − / + adjusts it.
+- [x] It remembers the USDA match I picked, and adding works offline.
 
 ### Story 4: Log a meal from a photo (priority 2)
 As a user, I want to snap my plate and get the foods filled in.
@@ -175,7 +175,7 @@ As a user, I want my data on my phone with a backup.
 |---|---|---|
 | 1 | Accounts: free USDA API key; Cloudflare Worker with Workers AI binding, USDA key and passcode | Test request turns a sentence into USDA-matched foods |
 | 2 | Sprint 1: stories 1, 2, 3, 8, 9 (**done 2026-12-15**) | You log a real day on your iPhone; acceptance criteria ticked |
-| 3 | Sprint 2: daily foods and easy portions | Your usual meals logged with taps only, amounts look right |
+| 3 | Sprint 2: daily foods and easy portions (**done 2026-12-16**) | Your usual meals logged with taps only, amounts look right |
 | 4 | Sprint 3: photo (story 4) | Three real meals photographed and logged |
 | 5 | Sprint 4: barcode (story 5) | Five pantry items scanned |
 | 6 | Sprint 5: saved meals, search (6, 7) | Re-log a whole breakfast in one tap |
@@ -214,6 +214,7 @@ Target: Sprint 1 usable within about a week of approval.
 | 2026-12-15 | A bowl = your own cups (1½ to start) × USDA's cup weight for that food | USDA has no "bowl" | A fixed gram weight for every food |
 | 2026-12-15 | Default protein powder is Garden of Life Raw Organic Meal, chocolate, from USDA's Branded database (FDC 2507077); 1 scoop = 38.5 g | It's the one I use, and USDA's numbers match the label (150 kcal, 20 g protein, 6 g fiber) | USDA's generic powder (still under "Change") |
 | 2026-12-15 | Costco foods use USDA's generic entries | USDA has no Kirkland croissant (checked 2026-12-15); label values would need an exception to the USDA-only rule | Typing in label values (can revisit) |
+| 2026-12-16 | Sprint 2 done: acceptance criteria accepted | Automated checks passed, the live site was tested, and you confirmed the iPhone check | — |
 
 ## Sources
 
