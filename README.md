@@ -9,7 +9,8 @@ stays on my phone. Brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 Status (2026-12-15): Worker live at https://food-log-api.eyuelkt.workers.dev. Sprint 1 built,
 reviewed and published: app shell and install (story 9), Settings with profile and goals (story 1), the
 Today screen (story 2), meal logging (story 3), deleting a logged food and backup / restore
-(story 8), plus the review fixes. Sprint 1 is done. Next: Sprint 2 (photo).
+(story 8), plus the review fixes. Sprint 1 is done.
+Sprint 2 (daily foods and easy portions) is built. Next: Sprint 3 (photo).
 
 Backup: Settings → "Back up now" makes `food-log-backup-YYYY-MM-DD.json` (restore from this)
 and `food-log-export-YYYY-MM-DD.csv` (spreadsheet). On the iPhone they go to the Share sheet:
@@ -44,6 +45,22 @@ on an empty profile (your own data is never touched), and saves screenshots to `
 Most checks use the dev server, where offline support is switched off. The offline check
 serves the **built** app from `dist/` on port 4174, so run `npm.cmd run build` first.
 Home-screen install itself can only be checked on the iPhone.
+
+To check how the Worker understands everyday phrases ("fish with rice", "oats with water"), run
+`npx.cmd wrangler dev --port 8787` in `worker/`, then in a second terminal in `food-log`:
+```powershell
+npm.cmd run test:worker
+```
+It uses the real AI and USDA, so it spends a little of the free daily allowance.
+
+## Rebuild the common foods list
+`src/lib/commonFoods.json` holds USDA numbers for the built-in foods. To add or change one, edit
+the `FOODS` list in `tools/build-common-foods.mjs` (exact USDA names) and run it. It can take a
+few minutes because USDA is slow:
+```powershell
+node tools/build-common-foods.mjs
+```
+Then give it a button in `src/lib/quickFoods.ts`.
 
 ## Publish a change
 Every push to `main` runs `.github/workflows/deploy.yml`, which builds the app and publishes it

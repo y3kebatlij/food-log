@@ -1,5 +1,6 @@
 import { Sheet } from '../components/Sheet'
 import type { UsdaMatch } from '../lib/api'
+import { plainUsdaName } from '../lib/entries'
 
 // Story 3: pick a better USDA match from a short list.
 export function MatchPicker({
@@ -27,7 +28,7 @@ export function MatchPicker({
           <li key={m.fdcId} role="option" aria-selected={i === current}>
             <button type="button" className={`row match-option pressable${i === current ? ' is-current' : ''}`} onClick={() => onPick(i)}>
               <span className="row-text">
-                <span>{m.description}</span>
+                <span>{plainUsdaName(m.description)}</span>
                 <span className="meta">{m.dataType}</span>
               </span>
               <span className="row-value meta">{m.per100g.calories === null ? 'not available' : `${Math.round(m.per100g.calories)} kcal`}</span>

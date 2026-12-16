@@ -3,10 +3,13 @@ import { Sheet } from '../components/Sheet'
 import { Segmented } from '../components/Fields'
 import { Icon } from '../components/Icon'
 import { useToast } from '../components/Toast'
-import { MEALS, type Meal } from '../lib/entries'
+import { getAll } from '../lib/db'
+import { MEALS, type Entry, type Meal } from '../lib/entries'
+import { COMMON_FOODS, MAX_YOURS, yourFoodsFrom, type QuickFood } from '../lib/quickFoods'
 import { useStore } from '../lib/store'
 import { FoodRow } from './FoodRow'
 import { MatchPicker } from './MatchPicker'
+import { QuickFoods } from './QuickFoods'
 import { useMealDraft } from './useMealDraft'
 
 export interface LogMealHandle {
@@ -18,7 +21,8 @@ export interface LogMealHandle {
 export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<LogMealHandle>; onNeedsPasscode: () => void }) {
   const { data, addEntries, removeEntries } = useStore()
   const toast = useToast()
-  const draft = useMealDraft(data.passcode)
+  const [yourFoods, setYourFoods] = useState<QuickFood[]>([])
+  const draft = useMealDraft(data.passcode, data.bowlCups, yourFoods)
   const [open, setOpen] = useState(false)
   const [picking, setPicking] = useState<string | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -29,6 +33,11 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
       if (root.current) root.current.inert = false
       textarea.current?.focus({ preventScroll: true })
       setOpen(true)
+      draft.startFresh()
+      // Refresh "Your foods" from the log. If it can't be read, Common foods still work.
+      getAll<Entry>('entries')
+        .then((entries) => setYourFoods(yourFoodsFrom(entries)))
+        .catch(console.error)
     },
   }))
 
@@ -97,15 +106,23 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
       </button>
     </>
   ) : (
-    <button
-      type="button"
-      className="btn btn-primary btn-block"
-      disabled={!draft.text.trim() || draft.phase === 'loading' || !data.passcode}
-      onClick={draft.lookup}
-    >
-      {draft.phase === 'loading' ? 'Looking up foods…' : 'Find foods'}
-    </button>
+    <>
+      {draft.rows.length > 0 && draft.phase !== 'loading' && (
+        <button type="button" className="btn btn-secondary btn-block back-to-foods" onClick={() => draft.setPhase('review')}>
+          Back to your {draft.rows.length === 1 ? '1 food' : `${draft.rows.length} foods`}
+        </button>
+      )}
+      <button
+        type="button"
+        className="btn btn-primary btn-block"
+        disabled={!draft.text.trim() || draft.phase === 'loading' || !data.passcode}
+        onClick={draft.lookup}
+      >
+        {draft.phase === 'loading' ? 'Looking up foods…' : 'Find foods'}
+      </button>
+    </>
   )
+  const yourButtons = yourFoods.slice(0, MAX_YOURS)
 
   return (
     <>
@@ -117,6 +134,8 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
           options={MEALS.map((m) => ({ value: m.id, label: m.label }))}
           onChange={draft.setMeal}
         />
+
+        {!reviewing && yourButtons.length > 0 && <QuickFoods title="Your foods" foods={yourButtons} onAdd={draft.addQuick} scroll />}
 
         {!reviewing && (
           <div className="field">
@@ -140,6 +159,8 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
             </p>
           </div>
         )}
+
+        {!reviewing && draft.phase !== 'loading' && <QuickFoods title="Common foods" foods={COMMON_FOODS} onAdd={draft.addQuick} />}
 
         {!data.passcode && (
           <div className="banner" role="note">
@@ -194,7 +215,10 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
                     row={row}
                     grams={draft.gramsOf(row)}
                     unitOptions={draft.unitOptions(row)}
+                    mix={draft.mixOf(row.key)}
+                    onMix={(id) => draft.setMix(row.key, id)}
                     onQuantity={(t) => draft.setQuantity(row.key, t)}
+                    onStep={(d) => draft.step(row.key, d)}
                     onUnit={(u) => draft.setUnit(row.key, u)}
                     onChangeMatch={() => setPicking(row.key)}
                     onRemove={() => draft.removeRow(row.key)}
@@ -203,6 +227,12 @@ export function LogMealSheet({ handleRef, onNeedsPasscode }: { handleRef: Ref<Lo
                 ))}
               </ul>
             )}
+            <QuickFoods
+              title="Add another"
+              foods={[...yourButtons, ...COMMON_FOODS.filter((c) => !yourFoods.some((y) => y.name === c.name))]}
+              onAdd={draft.addQuick}
+              scroll
+            />
           </>
         )}
       </Sheet>

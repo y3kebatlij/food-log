@@ -94,7 +94,7 @@ async function seedEntries(page, meals, replace = false) {
       const store = tx.objectStore('entries')
       if (replace) store.clear()
       meals.forEach((m, i) =>
-        store.put({ ...m, id: `test-${i}-${m.name}`, date: today, fdcId: null, usdaDescription: '', loggedAt: new Date(Date.now() + i).toISOString() }),
+        store.put({ ...m, id: `test-${i}-${m.name}`, date: today, fdcId: m.fdcId ?? null, usdaDescription: '', loggedAt: new Date(Date.now() + i).toISOString() }),
       )
       await new Promise((resolve, reject) => {
         tx.oncomplete = resolve
@@ -418,6 +418,209 @@ try {
     await shot(page, '19-real-today', true)
   })
 
+  // ---------- Sprint 2: daily foods and easy portions ----------
+  const openLog = async () => {
+    await page.getByRole('button', { name: 'Log a meal' }).click()
+    await page.waitForTimeout(400)
+  }
+  const cardOf = (name) => page.locator('.food-card').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  const addCommon = (name) => page.getByRole('button', { name: new RegExp(`^Add ${name}`) }).last().click()
+
+  await attempt('Sprint 2. Common foods and − / +', async () => {
+    await openLog()
+    check('S2A. "Your foods" lists foods logged before', (await page.getByRole('heading', { name: 'Your foods' }).isVisible()) && (await page.locator('.quick-scroll .quick-btn').count()) >= 3)
+    await page.waitForTimeout(200)
+    await shot(page, '30-log-quick-foods')
+    const names = ['Eggs', 'Oatmeal', 'Protein powder', 'Pasta', 'Macaroni', 'Chicken with rice', 'Fish with rice', 'Beef with rice', 'Homemade soup', 'Store-bought soup', 'Croissant', 'Milk']
+    const common = await page.locator('.quick-foods:not(.quick-scroll)').innerText()
+    check('S2A. Common foods has every daily food', names.every((x) => common.includes(x)), names.filter((x) => !common.includes(x)).join(', '))
+
+    await page.getByRole('radio', { name: 'Dinner' }).check()
+    await addCommon('Homemade soup')
+    const soup = cardOf('Homemade soup')
+    check('S2A. 1 bowl of soup = 1.5 cups (368 g, 180 kcal)', (await soup.locator('select').inputValue()) === 'bowl' && (await soup.innerText()).includes('368 g') && (await soup.innerText()).includes('180 kcal'), (await soup.locator('.food-facts').innerText()))
+    const qty = soup.locator('input')
+    await soup.getByRole('button', { name: 'More Homemade soup' }).click()
+    check('S2A. + adds half a bowl', (await qty.inputValue()) === '1.5')
+    for (let i = 0; i < 4; i++) if (await soup.getByRole('button', { name: 'Less Homemade soup' }).isEnabled()) await soup.getByRole('button', { name: 'Less Homemade soup' }).click()
+    check('S2A. − stops at half a bowl, never 0', (await qty.inputValue()) === '0.5' && (await soup.getByRole('button', { name: 'Less Homemade soup' }).isDisabled()))
+
+    await addCommon('Oatmeal')
+    const oats = cardOf('Oatmeal')
+    const units = await oats.locator('option').allInnerTexts()
+    check('S2A. Oatmeal units are plain (no "dry, yields")', units.includes('cup') && units.includes('bowl') && !units.some((u) => /yield|dry|typical/.test(u)), units.join(' | '))
+    await oats.locator('select').selectOption('g')
+    await oats.locator('input').fill('500')
+    check('S2A. 500 g of cooked oatmeal with milk = 580 kcal', (await oats.innerText()).includes('580 kcal'), await oats.locator('.food-facts').innerText())
+    await oats.getByRole('button', { name: 'More Oatmeal' }).click()
+    check('S2A. + adds 25 g', (await oats.locator('input').inputValue()) === '525')
+
+    await addCommon('Croissant')
+    const croissant = cardOf('Croissant')
+    await croissant.getByRole('button', { name: 'More Croissant' }).click()
+    check('S2A. Croissants count by the piece (2 large = 146 g)', (await croissant.innerText()).includes('146 g') && (await croissant.locator('option:checked').innerText()) === 'large croissants')
+    await shot(page, '31-steppers')
+
+    await page.getByRole('button', { name: /Save to Dinner/ }).click()
+    await page.getByText('Added to Dinner').waitFor({ timeout: 3000 })
+    const dinner = await page.locator('.meal-card').nth(2).innerText()
+    check('S2A. Grams are not shown twice', dinner.includes('525 g') && !dinner.includes('525 g · 525 g'))
+    check('S2A. Today shows friendly amounts (½ bowl, 2 large croissants)', dinner.includes('½ bowl') && dinner.includes('2 large croissants'), dinner.replace(/\s+/g, ' '))
+    await page.waitForTimeout(400)
+  })
+
+  await attempt('Sprint 2. Protein powder with milk', async () => {
+    await openLog()
+    await addCommon('Protein powder')
+    const powder = cardOf('Protein powder')
+    await powder.getByRole('button', { name: 'More Protein powder' }).click()
+    await powder.getByRole('button', { name: 'More Protein powder' }).click()
+    check('S2A. 3 scoops = 93 g', (await powder.innerText()).includes('93 g') && (await powder.locator('option:checked').first().innerText()) === 'scoops')
+    const mix = powder.getByLabel('Mixed with')
+    check('S2A. Mixed with water adds nothing', (await mix.locator('option:checked').innerText()) === 'Water' && (await page.locator('.food-card').count()) === 1)
+    await mix.selectOption({ label: 'Milk (2%)' })
+    check('S2A. Choosing milk adds 1 cup of milk', (await cardOf('Milk (2%)').innerText()).includes('244 g'))
+    await cardOf('Milk (2%)').getByRole('button', { name: /^More/ }).click()
+    await mix.selectOption({ label: 'Oat milk' })
+    check('S2A. Switching milk keeps the amount (1.5 cups)', (await page.locator('.food-card').count()) === 2 && (await cardOf('Oat milk').locator('input').inputValue()) === '1.5')
+    await shot(page, '32-protein-mix')
+    await mix.selectOption({ label: 'Water' })
+    check('S2A. Back to water removes the milk', (await page.locator('.food-card').count()) === 1)
+    await page.getByRole('button', { name: 'Remove Protein powder' }).click()
+    await page.getByRole('button', { name: 'Edit text' }).click()
+    await page.getByRole('button', { name: 'Close' }).first().click()
+  })
+
+  await attempt('Sprint 2. Changing the match keeps your amount', async () => {
+    const pick = async (name, text) => {
+      await cardOf(name).getByRole('button', { name: /Change match/ }).click()
+      await page.getByRole('listbox').getByRole('option').filter({ hasText: text }).first().getByRole('button').click()
+      await page.waitForTimeout(400)
+    }
+    await openLog()
+    await addCommon('Protein shake')
+    await pick('Protein shake (bottled)', 'Nutritional powder mix, protein')
+    check('S2B. Bottled shake changed to powder = 1 scoop (31 g), not 256 g', (await cardOf('Protein shake (bottled)').innerText()).includes('31 g'), await cardOf('Protein shake (bottled)').locator('.food-facts').innerText())
+    await cardOf('Protein shake (bottled)').getByLabel('Mixed with').selectOption({ label: 'Whole milk' })
+    await pick('Protein shake (bottled)', 'ready-to-drink')
+    check('S2B. Back to bottled = 1 cup, and the mixed-in milk is gone', (await cardOf('Protein shake (bottled)').innerText()).includes('256 g') && (await page.locator('.food-card').count()) === 1)
+
+    await addCommon('Pasta')
+    await cardOf('Pasta').locator('select').selectOption('g')
+    await cardOf('Pasta').locator('input').fill('180')
+    await pick('Pasta', 'cream sauce')
+    check('S2B. 180 g of pasta stays 180 g', (await cardOf('Pasta').locator('input').inputValue()) === '180')
+    await addCommon('Croissant')
+    await cardOf('Croissant').locator('input').fill('3')
+    await pick('Croissant', 'chocolate')
+    check('S2B. 3 croissants stay 3 (171 g)', (await cardOf('Croissant').locator('input').inputValue()) === '3' && (await cardOf('Croissant').innerText()).includes('171 g'), await cardOf('Croissant').locator('.food-facts').innerText())
+
+    await page.getByRole('button', { name: 'Edit text' }).click()
+    check('S2C. Tapped foods are not lost: "Back to your 3 foods"', await page.getByRole('button', { name: 'Back to your 3 foods' }).isVisible())
+    await shot(page, '35-back-to-foods')
+    await page.getByRole('button', { name: 'Back to your 3 foods' }).click()
+    for (const name of ['Pasta', 'Croissant', 'Protein shake (bottled)']) await page.getByRole('button', { name: `Remove ${name}`, exact: true }).click()
+    await page.getByRole('button', { name: 'Edit text' }).click()
+    await page.getByRole('button', { name: 'Close' }).first().click()
+    await page.waitForTimeout(400)
+  })
+
+  await attempt('Sprint 2. Old entries never override the new rules', async () => {
+    await seedEntries(page, [
+      { meal: 'lunch', name: 'Oats', amount: '1 cup', grams: 80, per100g: n(379, 13, 10, 68, 6.5, 1, 6, 0, 0, 52, 4, 362), fdcId: 2708489 },
+      { meal: 'lunch', name: 'Banana', amount: '1 medium', grams: 118, per100g: n(89, 1, 2.6, 23, 0.3, 0.1, 1, 0, 0, 5, 0.3, 358), fdcId: 888 },
+    ])
+    const food = (name, quantity, unit, grams, fdcId) => ({ name, quantity, unit, grams, usdaQuery: name, matches: [match(fdcId, name === 'banana' ? 'Banana, raw' : 'Something', n(89, 1, 2.6, 23, 0.3, 0.1, 1, 0, 0, 5, 0.3, 358))] })
+    await page.route(`${WORKER}/portions*`, (route) =>
+      route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ portions: { 888: [{ label: '1 medium (7" to 7-7/8" long)', grams: 118 }, { label: '1 cup, sliced', grams: 150 }], 2705386: [{ label: '1 cup', grams: 244 }], 91: [], 92: [] } }) }),
+    )
+    await page.route(`${WORKER}/parse`, (route) =>
+      route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ foods: [food('oats', 1, 'cup', 200, 91), food('banana', 2, 'cup', 500, 888), food('protein powder', 1, 'scoop', 30, 92), food('water', 1, 'cup', 240, 92), food('milk', 1, 'cup', 244, 91)] }) }),
+    )
+    await openLog()
+    await page.waitForTimeout(300)
+    await page.getByLabel('Describe your meal').fill('oats, bananas, protein with water, and milk for my coffee')
+    await page.getByRole('button', { name: 'Find foods' }).click()
+    await page.getByText('Check what was understood').waitFor({ timeout: 10000 })
+    check('S2B. An old dry-oats entry does not override cooked oatmeal (240 g)', (await cardOf('Oats').innerText()).includes('240 g') && (await cardOf('Oats').innerText()).includes('made with milk'))
+    check('S2C. An old "1 medium" banana still offers cups (2 cups = 300 g)', (await cardOf('Banana').innerText()).includes('300 g'), await cardOf('Banana').locator('.food-facts').innerText())
+    check('S2B. Milk for the coffee is not tied to the protein powder', (await cardOf('Protein powder').getByLabel('Mixed with').locator('option:checked').innerText()) === 'Water' && (await cardOf('Milk').count()) === 1)
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+    await page.reload({ waitUntil: 'networkidle' })
+  })
+
+  await attempt('Sprint 2. Your words find your foods', async () => {
+    const parsed = (name, quantity, unit, grams) => ({ name, quantity, unit, grams, usdaQuery: name, matches: [match(90, 'Something unrelated', n(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))] })
+    await page.route(`${WORKER}/parse`, (route) =>
+      route.fulfill({
+        status: 200,
+        headers: CORS,
+        contentType: 'application/json',
+        body: JSON.stringify({ foods: [parsed('soup', 1, 'bowl', 300), parsed('oats', 500, 'g', 500), parsed('oatmeal', 2, 'cup', 300), parsed('pasta', 1, 'serving', 120), parsed('croissants', 2, 'piece', 100), parsed('protein shake', 2, 'scoop', 60), parsed('oat milk', 1, 'cup', 240)] }),
+      }),
+    )
+    await openLog()
+    await page.getByLabel('Describe your meal').fill('my usual foods')
+    await page.getByRole('button', { name: 'Find foods' }).click()
+    await page.getByText('Check what was understood').waitFor({ timeout: 10000 })
+    const facts = async (name) => (await cardOf(name).innerText()).replace(/\s+/g, ' ')
+    check('S2B. "1 bowl of soup" is a bowl, not borscht', !/unrelated|NFS/.test(await facts('Soup')) && (await cardOf('Soup').locator('select').inputValue()) === 'bowl')
+    check('S2B. "500 g of oats" means cooked (580 kcal, not 1,910)', (await facts('Oats')).includes('580 kcal'))
+    check('S2B. "2 cups of oatmeal" = 480 g (was 970 g)', (await facts('Oatmeal')).includes('480 g'))
+    check('S2B. "1 serving of pasta" = 250 g', (await facts('Pasta')).includes('250 g'))
+    check('S2B. "2 croissants" = 2 medium (114 g)', (await facts('Croissants')).includes('114 g'))
+    const shake = cardOf('Protein shake')
+    check('S2B. "2 scoops of protein shake with oat milk" links the milk', (await shake.innerText()).includes('62 g') && (await shake.getByLabel('Mixed with').locator('option:checked').innerText()) === 'Oat milk')
+    await cardOf('Oats').getByRole('button', { name: /Change match/ }).click()
+    await page.getByRole('listbox').getByRole('option').filter({ hasText: 'Oats, raw' }).getByRole('button').click()
+    await page.waitForTimeout(300)
+    check('S2B. Switching oats to dry keeps 500 g', (await cardOf('Oats').locator('input').inputValue()) === '500' && (await facts('Oats')).includes('Oats, raw'))
+    await page.getByRole('button', { name: 'Edit text' }).click()
+    await page.getByLabel('Describe your meal').fill('')
+    await page.getByRole('button', { name: 'Close' }).first().click()
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+  })
+
+  await attempt('Sprint 2. Your foods, bowl size and offline', async () => {
+    await page.waitForTimeout(400)
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await page.getByRole('button', { name: 'Bigger bowl' }).click()
+    await page.getByRole('button', { name: 'Bigger bowl' }).click()
+    check('S2A. My bowl: 2 cups', (await page.locator('.bowl-size').innerText()) === '2 cups')
+    await page.locator('.bowl-size').scrollIntoViewIfNeeded()
+    await shot(page, '33-my-bowl')
+    await page.getByRole('button', { name: 'Today', exact: true }).click()
+    await page.evaluate(() => navigator.serviceWorker?.getRegistrations())
+    await context.setOffline(true)
+    await openLog()
+    await page.locator('.quick-scroll').getByRole('button', { name: 'Add Homemade soup, ½ bowl' }).click()
+    const soup = cardOf('Homemade soup')
+    check('S2C. One tap repeats your last amount, offline, with the new bowl size (245 g)', (await soup.locator('input').inputValue()) === '0.5' && (await soup.innerText()).includes('245 g'), await soup.locator('.food-facts').innerText())
+    await page.getByRole('radio', { name: 'Snacks' }).check()
+    await page.getByRole('button', { name: /Save to Snacks/ }).click()
+    await page.getByText('Added to Snacks').waitFor({ timeout: 3000 })
+    check('S2C. Saved while offline', (await page.locator('.meal-card').nth(3).innerText()).includes('Homemade soup'))
+    await context.setOffline(false)
+    await page.waitForTimeout(400)
+
+    // A food logged before Sprint 2 (only "2 large" and grams were stored) can be repeated too.
+    await seedEntries(page, [{ meal: 'lunch', name: 'Old toast', amount: '2 medium or regular slice', grams: 56, per100g: n(293, 10, 2, 54, 4, 1, 495, null, 0, 232, 3.7, 129), fdcId: 777 }])
+    await openLog()
+    await page.waitForTimeout(300)
+    await page.locator('.quick-scroll').getByRole('button', { name: /^Add Old toast/ }).click()
+    check('S2C. Foods logged before this update still work (2 slices = 56 g)', (await cardOf('Old toast').innerText()).includes('56 g') && (await cardOf('Old toast').locator('input').inputValue()) === '2', await cardOf('Old toast').locator('.food-facts').innerText())
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+    const overflow = await page.locator('.food-card').first().evaluate((el) => el.scrollWidth - el.clientWidth)
+    check('S2A. Amount controls fit at 200% text', overflow <= 1, `${overflow}px over`)
+    await shot(page, '34-steppers-200')
+    await page.evaluate(() => (document.documentElement.style.fontSize = ''))
+    await page.getByRole('button', { name: 'Remove Old toast' }).click()
+    await page.getByRole('button', { name: 'Edit text' }).click()
+    await page.getByRole('button', { name: 'Close' }).first().click()
+    await page.waitForTimeout(400)
+    await page.reload({ waitUntil: 'networkidle' })
+  })
+
   // ---------- Delete a logged food (added to Sprint 1 on 2026-12-10) ----------
   await attempt('Delete a logged food', async () => {
     const breakfast = page.locator('.meal-card').first()
@@ -520,6 +723,7 @@ try {
     const backup = JSON.parse(text)
     check('8. Backup holds every logged food', backup.data.entries.length === stored && stored > 0, `${backup.data.entries.length} of ${stored}`)
     check('8. Backup holds profile, goals and weigh-ins', !!backup.data.profile && backup.data.weights.length > 0)
+    check('8. Bowl size is in the backup', backup.data.bowlCups === 2)
     check('8. Passcode is never in the backup', !text.includes(readPasscode()) && !('passcode' in backup.data))
     const lines = readFileSync(join(OUT, 'backup-test.csv'), 'utf8').replace(/^﻿/, '').trim().split(/\r\n/)
     check('8. Spreadsheet: header plus one row per food', lines[0].startsWith('date,meal,food,amount,grams') && lines.length === stored + 1, `${lines.length - 1} rows`)

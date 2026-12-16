@@ -1,5 +1,5 @@
 import { Icon } from '../components/Icon'
-import { MEALS, nutrientOf, type Entry } from '../lib/entries'
+import { MEALS, amountWithGrams, nutrientOf, type Entry } from '../lib/entries'
 
 // Story 2: Breakfast / Lunch / Dinner / Snacks, each with its foods and calories.
 // Tapping a food opens its details, where it can be deleted.
@@ -33,7 +33,7 @@ export function MealSections({ entries, onOpen }: { entries: Entry[]; onOpen: (e
                         <span className="row-text">
                           <span>{e.name}</span>
                           <span className="meta">
-                            {e.amount} · {Math.round(e.grams)} g
+                            {amountWithGrams(e)}
                           </span>
                         </span>
                         <span className="row-value">{cal === null ? <span className="muted">not available</span> : `${Math.round(cal)} kcal`}</span>

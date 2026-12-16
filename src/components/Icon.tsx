@@ -19,6 +19,7 @@ const PATHS = {
       <path d="M12 5v14" />
     </>
   ),
+  minus: <path d="M5 12h14" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
   close: (
     <>

@@ -6,6 +6,7 @@ import { NutrientToggles } from '../settings/NutrientToggles'
 import { WeightHistory } from '../settings/WeightHistory'
 import { ConnectionCard } from '../settings/ConnectionCard'
 import { AppearanceCard } from '../settings/AppearanceCard'
+import { BowlCard } from '../settings/BowlCard'
 import { BackupCard } from '../backup/BackupCard'
 import { useStore } from '../lib/store'
 
@@ -31,6 +32,9 @@ export function Settings() {
           </div>
         </>
       )}
+
+      <h2 className="section-title">Portions</h2>
+      <BowlCard />
 
       <h2 className="section-title">Backup</h2>
       <BackupCard />

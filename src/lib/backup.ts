@@ -15,16 +15,18 @@ export interface Backup {
     profile: Profile | null
     overrides: TargetOverrides
     hidden: NutrientKey[]
+    bowlCups?: number // since Sprint 2
     weights: WeightEntry[]
     entries: Entry[]
   }
 }
 
 export async function buildBackup(): Promise<Backup> {
-  const [profile, overrides, hidden, weights, entries] = await Promise.all([
+  const [profile, overrides, hidden, bowlCups, weights, entries] = await Promise.all([
     kvGet<Profile>('profile'),
     kvGet<TargetOverrides>('overrides'),
     kvGet<NutrientKey[]>('hidden'),
+    kvGet<number>('bowlCups'),
     getAll<WeightEntry>('weights'),
     getAll<Entry>('entries'),
   ])
@@ -36,6 +38,7 @@ export async function buildBackup(): Promise<Backup> {
       profile: profile ?? null,
       overrides: overrides ?? {},
       hidden: hidden ?? [],
+      bowlCups,
       weights: weights.sort((a, b) => a.date.localeCompare(b.date)),
       entries: entries.sort((a, b) => a.loggedAt.localeCompare(b.loggedAt)),
     },
@@ -146,10 +149,11 @@ export async function readBackup(file: File): Promise<Backup> {
 export async function restoreBackup(backup: Backup): Promise<void> {
   const d = backup.data
   await replaceAll(
-    { profile: d.profile, overrides: d.overrides ?? {}, hidden: d.hidden ?? [], lastBackupAt: backup.exportedAt, firstUsedAt: backup.exportedAt },
+    { profile: d.profile, overrides: d.overrides ?? {}, hidden: d.hidden ?? [], bowlCups: d.bowlCups, lastBackupAt: backup.exportedAt, firstUsedAt: backup.exportedAt },
     d.weights,
     d.entries,
-    ['passcode'],
+    // Backups from before Sprint 2 have no bowl size: keep the one on the phone.
+    d.bowlCups === undefined ? ['passcode', 'bowlCups'] : ['passcode'],
   )
 }
 

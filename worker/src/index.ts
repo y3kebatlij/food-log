@@ -121,7 +121,11 @@ async function handleParse(request: Request, env: Env, cors: HeadersInit): Promi
     return json({ error: "too_long", message: `Keep it under ${MAX_TEXT_LENGTH} characters.` }, 400, cors);
   }
 
-  const parsed = (await askAiForFoods(text, env)).slice(0, MAX_FOODS);
+  const parsed = tidyFoods(text, await askAiForFoods(text, env).catch((err) => {
+    // The small model sometimes garbles its reply; a second try nearly always works.
+    if (err instanceof AppError && err.code === "ai_bad_output") return askAiForFoods(text, env);
+    throw err;
+  })).slice(0, MAX_FOODS);
 
   // Look up all foods in parallel. One failed lookup should not sink the whole meal.
   const foods = await Promise.all(
@@ -141,14 +145,102 @@ Return JSON only, shaped as {"foods":[...]}. For each food give:
 - name: short name as the user said it, e.g. "eggs"
 - quantity: number, e.g. 2
 - unit: the natural unit for that food, e.g. "large" (eggs), "slice" (bread), "medium" (fruit),
-  "cup", "tbsp", "tsp", "oz", "g". Use "serving" only when nothing else fits.
+  "cup", "bowl" (soup), "scoop" (protein powder), "tbsp", "tsp", "oz", "g". Keep the unit the
+  user said. Use "serving" only when nothing else fits.
 - grams: your best estimate of the total grams eaten for that line (number)
 - usda_query: a short generic search phrase for the USDA FoodData Central database,
   e.g. "egg whole fried", "bread white toasted", "butter salted", "coffee brewed", "milk 2%".
   For whole fresh fruit or vegetables add "raw" (e.g. "banana raw", "apple raw").
-Split combined items into separate foods ("toast with butter" = toast + butter,
-"coffee with milk" = coffee + milk). If no amount is given, assume one typical serving.
+  For oats, rice and pasta add "cooked" unless the user says dry (e.g. "oatmeal cooked").
+A cooked dish is ONE food, never split into ingredients: "chicken noodle soup", "chicken with rice",
+"fish with rice", "beef with rice", "macaroni and cheese", "pasta with tomato sauce". Its usda_query is
+the dish ("soup chicken noodle", "chicken and rice"). Keep words like "homemade" or "Costco" in the name.
+Only split things added on top or on the side ("toast with butter" = toast + butter,
+"coffee with milk" = coffee + milk, "protein shake with milk" = protein powder + milk). If no amount is given, assume one typical serving.
 Never include calories or nutrient values. Ignore anything that is not food or drink.`;
+
+// The small AI model is inconsistent with a few everyday phrases, so fixed rules finish the job.
+// Checked by tests/worker-check.mjs.
+const MILK_KIND = String.raw`(?:(whole|skim|2%|almond|oat|soy)\s+)?milk\b(?!\s+(?:chocolate|tea|coffee|shake|latte)|\s*latte)`;
+const CUP_OF = String.raw`(?:(?:a|one|1|some)\s+(?:(?:cup|glass|splash)\s+of\s+)?)?`;
+const PLANT_MILKS = ["almond", "oat", "soy"];
+
+// The amount you say always wins: the AI once turned "6 oz chicken" into 1 oz.
+function keepSaidAmounts(text: string, foods: ParsedFood[]): ParsedFood[] {
+  const result = [...foods];
+  const said = /(\d+(?:\.\d+)?)\s*(oz|ounces?|g|gms?|grams?|cups?|bowls?|scoops?|slices?|tbsp|tsp|servings?|pieces?)\s+(?:of\s+)?([^,.;\d]+)/gi;
+  for (const m of text.matchAll(said)) {
+    const quantity = Number(m[1]);
+    const words = m[3].toLowerCase().split(/\b(?:and|with|in|plus)\b/)[0].split(/[^a-z]+/).filter((w) => w.length > 2);
+    const i = result.findIndex((f) => words.some((w) => f.name.toLowerCase().includes(w.replace(/s$/, ""))));
+    if (i < 0 || !(quantity > 0)) continue;
+    const unit = m[2].toLowerCase().replace(/^(?:g|gms?|grams?)$/, "g").replace(/^ounces?$/, "oz").replace(/(cup|bowl|scoop|slice|serving|piece)s$/, "$1");
+    const f = result[i];
+    const grams = unit === "g" ? quantity : unit === "oz" ? quantity * 28.35 : (f.grams / f.quantity) * quantity;
+    if (f.quantity !== quantity || f.unit.toLowerCase().replace(/s$/, "") !== unit) result[i] = { ...f, quantity, unit, grams };
+  }
+  return result;
+}
+
+function tidyFoods(text: string, foods: ParsedFood[]): ParsedFood[] {
+  let result = keepSaidAmounts(text, foods);
+  const isMilk = (f: ParsedFood) => /\bmilk\b/i.test(f.name) && !/chocolate|shake|latte|oatmeal|\boats\b/i.test(f.name);
+
+  // "fish with rice" is one dish. If you weighed the meat ("6 oz chicken with rice"), keep both.
+  for (const m of text.matchAll(/\b(chicken|fish|beef)\s+(?:and|with|&)\s+rice\b/gi)) {
+    const meat = m[1].toLowerCase();
+    const main = result.find((f) => f.name.toLowerCase().includes(meat) && !/rice/i.test(f.name));
+    const rice = result.find((f) => /^(\w+ )?rice$/i.test(f.name));
+    if (!main) continue;
+    if (/^(g|gms?|grams?|kg|oz|ounces?|lbs?|pounds?)$/i.test(main.unit)) {
+      if (!result.some((f) => /\brice\b/i.test(f.name))) {
+        result.splice(result.indexOf(main) + 1, 0, { name: "rice", quantity: 1, unit: "serving", grams: 158, usdaQuery: "rice white cooked" });
+      }
+      continue;
+    }
+    const unit = /^(plates?|bowls?|cups?)$/i.test(main.unit) ? main.unit : "serving";
+    const dish = { ...main, unit, name: `${meat} with rice`, grams: main.grams + (rice?.grams ?? 150), usdaQuery: `${meat} and rice` };
+    result = result.filter((f) => f !== rice).map((f) => (f === main ? dish : f));
+  }
+
+  // "oatmeal with milk" / "oats with water": USDA has these as one food, so don't count the milk twice.
+  const oats = new RegExp(String.raw`\b(?:oats|oatmeal|porridge)\s+(?:(?:made|cooked)\s+)?(?:with|in)\s+(?:(water)\b|${MILK_KIND})`, "i").exec(text);
+  // "oatmeal with 1 cup of milk": you gave the milk an amount, so keep it and count the oats with water.
+  const oatsAndMilk = /\b(?:oats|oatmeal|porridge)\s+(?:with|in|and)\s+(?:[\d.\/]+|an?|one|two|half)\s+[\w\s]*?\bmilk\b/i.test(text);
+  const oatFood = result.find((f) => /\b(oats?|oatmeal|porridge)\b/i.test(f.name) && !/^oat milk$/i.test(f.name) && !/\bbars?\b|cookie|bread/i.test(f.name));
+  if (oatFood && (oats || oatsAndMilk)) {
+    const liquid = oats && !oats[1] ? (PLANT_MILKS.includes((oats[2] ?? "").toLowerCase()) ? `${oats[2].toLowerCase()} milk` : "milk") : "water";
+    const usda = liquid === "water" || liquid === "milk" ? liquid : "non-dairy milk";
+    const at = result.indexOf(oatFood);
+    result[at] = { ...oatFood, name: `oatmeal with ${liquid}`, usdaQuery: `oatmeal regular or quick made with ${usda} no added fat` };
+    if (oats) {
+      const same = (f: ParsedFood) => f !== result[at] && (oats[1] ? /^water$/i.test(f.name.trim()) : isMilk(f));
+      // Mentioned once: it's the oats' milk, so drop every copy. Mentioned again ("and a coffee
+      // with milk"): drop only the one next to the oats.
+      const once = (text.match(oats[1] ? /\bwater\b/gi : /\bmilk\b/gi) ?? []).length === 1;
+      result = result.filter((f, i) => !same(f) || (!once && i !== at + 1));
+    }
+  }
+
+  // "2 scoops of protein with oat milk": make sure the milk is there too, right after the powder.
+  const shake = new RegExp(
+    String.raw`(?:\bprotein\s+(?:shake|powder|drink)|\bscoops?\s+(?:of\s+)?(?:whey\s+)?protein(?:\s+(?:shake|powder))?|\bwhey)\s+(?:mixed\s+)?(?:with|and|in)\s+${CUP_OF}${MILK_KIND}`,
+    "i",
+  ).exec(text);
+  const powderAt = result.findIndex((f) => /protein|whey/i.test(f.name) && !/\bbars?\b/i.test(f.name));
+  if (shake && powderAt >= 0 && !(result[powderAt + 1] && isMilk(result[powderAt + 1]))) {
+    const kind = (shake[1] ?? "2%").toLowerCase();
+    const plant = PLANT_MILKS.includes(kind);
+    result.splice(powderAt + 1, 0, {
+      name: shake[1] ? `${kind} milk` : "milk",
+      quantity: 1,
+      unit: "cup",
+      grams: 244,
+      usdaQuery: plant ? `${kind} milk unsweetened` : `milk ${kind}`,
+    });
+  }
+  return result;
+}
 
 const FOODS_SCHEMA = {
   type: "object",
@@ -251,7 +343,8 @@ async function searchUsda(query: string, pageSize: number, env: Env): Promise<Us
 // that contain more of the query's words. Stable: ties keep USDA's order.
 const SPECIAL_FORMS = [
   "dehydrated", "powder", "dried", "canned", "frozen", "baby", "babyfood", "infant", "toddler",
-  "concentrate", "flour", "imitation", "substitute", "formula", "freeze-dried",
+  "concentrate", "flour", "imitation", "substitute", "formula", "freeze-dried", "giblets", "condensed",
+  "rice noodle", "glutinous", "as ingredient", "nugget", "breaded", "tenders",
 ];
 
 function rerank(matches: UsdaMatch[], query: string): UsdaMatch[] {
@@ -261,7 +354,10 @@ function rerank(matches: UsdaMatch[], query: string): UsdaMatch[] {
     const d = m.description.toLowerCase();
     const special = SPECIAL_FORMS.filter((w) => d.includes(w) && !q.includes(w)).length;
     const hits = words.filter((w) => d.includes(w.replace(/s$/, ""))).length;
-    return hits * 2 - special * 10;
+    // USDA names start with the food itself: "Chicken breast, ..." beats "Bratwurst, chicken, ...".
+    const head = d.split(",")[0];
+    const inHead = words.some((w) => head.includes(w.replace(/s$/, ""))) ? 1 : 0;
+    return hits * 2 + inHead * 3 - special * 10;
   };
   return matches
     .map((m, i) => ({ m, i, s: score(m) }))

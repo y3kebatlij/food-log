@@ -4,6 +4,7 @@
 // per100g x grams / 100. A nutrient USDA doesn't have is null: shown as "not available", never 0.
 
 import type { NutrientKey } from './nutrients'
+import type { Portion } from './portions'
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks'
 
@@ -27,6 +28,11 @@ export interface Entry {
   usdaDescription: string // "Egg, whole, cooked, fried"
   per100g: Per100g
   loggedAt: string // ISO date-time
+  // Since Sprint 2, so "Your foods" can repeat it offline. Older entries don't have these.
+  quantity?: number
+  unit?: string // portion name ("cup") or "g"
+  portions?: Portion[] // USDA servings for this food
+  portionsPartial?: boolean // true if USDA's full list wasn't available (offline)
 }
 
 export interface Total {
@@ -75,6 +81,12 @@ export function totals(entries: Entry[]): Totals {
 export function newEntryId(): string {
   return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
+
+// USDA's "NFS" / "NS as to ..." mean "not further specified": noise on screen. Stored names stay as they are.
+export const plainUsdaName = (description: string) => description.replace(/,\s*(NFS|NS as to [^,]+)$/, '')
+
+// "2 large · 92 g", but just "500 g" when it was logged in grams.
+export const amountWithGrams = (e: Entry) => (/^[\d.]+ g$/.test(e.amount) ? e.amount : `${e.amount} · ${formatAmount(e.grams)} g`)
 
 // Display: whole numbers from 10 up, one decimal below (e.g. 2.5 µg vitamin D).
 export function formatAmount(value: number): string {

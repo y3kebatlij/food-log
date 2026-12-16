@@ -1,6 +1,7 @@
 import { Icon } from '../components/Icon'
-import { formatAmount } from '../lib/entries'
-import { GRAMS } from '../lib/portions'
+import { formatAmount, plainUsdaName } from '../lib/entries'
+import { GRAMS, stepFor, unitLabel } from '../lib/portions'
+import { MILK, isProteinPowder } from '../lib/quickFoods'
 import type { DraftRow } from './useMealDraft'
 
 // One food on the confirm screen: what the AI heard, the USDA match (tap to change),
@@ -9,8 +10,11 @@ export function FoodRow({
   row,
   grams,
   unitOptions,
+  mix,
   onQuantity,
+  onStep,
   onUnit,
+  onMix,
   onChangeMatch,
   onRemove,
   onRetry,
@@ -18,7 +22,10 @@ export function FoodRow({
   row: DraftRow
   grams: number
   unitOptions: string[]
+  mix: number | null // milk added to this protein powder, or null for water
   onQuantity: (text: string) => void
+  onStep: (direction: 1 | -1) => void
+  onMix: (milkId: number | null) => void
   onUnit: (unit: string) => void
   onChangeMatch: () => void
   onRemove: () => void
@@ -30,6 +37,8 @@ export function FoodRow({
   const protein = per(match?.per100g.protein)
   const qtyId = `qty-${row.key}`
   const unitId = `unit-${row.key}`
+  const mixId = `mix-${row.key}`
+  const quantity = Number(row.quantityText)
 
   return (
     <li className="card food-card">
@@ -58,8 +67,8 @@ export function FoodRow({
         </div>
       ) : (
         <>
-          <button type="button" className="match-btn pressable" onClick={onChangeMatch} aria-label={`USDA match: ${match.description}. Change match`}>
-            <span className="match-text">{match.description}</span>
+          <button type="button" className="match-btn pressable" onClick={onChangeMatch} aria-label={`USDA match: ${plainUsdaName(match.description)}. Change match`}>
+            <span className="match-text">{plainUsdaName(match.description)}</span>
             <span className="match-change">
               Change
               <Icon name="chevronRight" size={16} />
@@ -67,7 +76,16 @@ export function FoodRow({
           </button>
 
           <div className="amount-row">
-            <div className="input-wrap amount-qty">
+            <div className="stepper">
+              <button
+                type="button"
+                className="step-btn pressable"
+                aria-label={`Less ${row.name}`}
+                disabled={!(quantity > stepFor(row.unit))}
+                onClick={() => onStep(-1)}
+              >
+                <Icon name="minus" size={20} />
+              </button>
               <label htmlFor={qtyId} className="visually-hidden">
                 Amount of {row.name}
               </label>
@@ -79,6 +97,9 @@ export function FoodRow({
                 onChange={(e) => onQuantity(e.target.value)}
                 aria-invalid={grams <= 0 ? true : undefined}
               />
+              <button type="button" className="step-btn pressable" aria-label={`More ${row.name}`} onClick={() => onStep(1)}>
+                <Icon name="plus" size={20} />
+              </button>
             </div>
             <label htmlFor={unitId} className="visually-hidden">
               Unit for {row.name}
@@ -86,12 +107,26 @@ export function FoodRow({
             <select id={unitId} className="select amount-unit" value={row.unit} onChange={(e) => onUnit(e.target.value)}>
               {unitOptions.map((u) => (
                 <option key={u} value={u}>
-                  {u === GRAMS ? 'grams' : u}
+                  {unitLabel(u, quantity)}
                 </option>
               ))}
             </select>
           </div>
           {grams <= 0 && <p className="field-error">Enter an amount above 0.</p>}
+
+          {isProteinPowder(match) && (
+            <div className="mix-row">
+              <label htmlFor={mixId}>Mixed with</label>
+              <select id={mixId} className="select" value={mix ?? ''} onChange={(e) => onMix(e.target.value ? Number(e.target.value) : null)}>
+                <option value="">Water</option>
+                {MILK.matches.map((m) => (
+                  <option key={m.fdcId} value={m.fdcId}>
+                    {MILK.names[m.fdcId]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <p className="food-facts">
             {row.unit !== GRAMS && grams > 0 && <span className="meta">{formatAmount(grams)} g · </span>}

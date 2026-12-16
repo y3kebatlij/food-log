@@ -1,0 +1,2005 @@
+{
+ "source": "USDA FoodData Central",
+ "builtOn": "2026-12-15",
+ "groups": {
+  "eggs": [
+   173423,
+   173424,
+   172187,
+   172186
+  ],
+  "oatmeal": [
+   2708383,
+   2708381,
+   2708385,
+   2708384,
+   2708489
+  ],
+  "protein-powder": [
+   2710745,
+   2710742,
+   2710741
+  ],
+  "protein-shake": [
+   2710726,
+   2710727
+  ],
+  "milk": [
+   2705386,
+   2705385,
+   2705388,
+   2705409,
+   2705412,
+   2705405
+  ],
+  "pasta": [
+   2708831,
+   2708838,
+   2708844,
+   2708856,
+   2708357
+  ],
+  "macaroni": [
+   2708811,
+   2708818,
+   2708823,
+   2708820,
+   2708357
+  ],
+  "chicken-rice": [
+   2706537,
+   2706541,
+   2706539,
+   2706438,
+   2708953
+  ],
+  "fish-rice": [
+   2706573,
+   2706574,
+   2706575,
+   2706461
+  ],
+  "beef-rice": [
+   2706489,
+   2706491,
+   2706493,
+   2706389,
+   2708955
+  ],
+  "soup": [
+   2709144,
+   2710113,
+   2710116,
+   2707134,
+   2709149,
+   2710115,
+   2707462,
+   2709757
+  ],
+  "store-soup": [
+   2709148,
+   2710111,
+   2707133,
+   2707460,
+   2709759
+  ],
+  "croissant": [
+   2707678,
+   2707679,
+   2707680
+  ]
+ },
+ "foods": {
+  "172186": {
+   "fdcId": 172186,
+   "description": "Egg, whole, cooked, poached",
+   "dataType": "SR Legacy",
+   "per100g": {
+    "protein": 12.5,
+    "fat": 9.47,
+    "carbs": 0.71,
+    "calories": 143,
+    "fiber": 0,
+    "calcium": 56,
+    "iron": 1.75,
+    "potassium": 138,
+    "sodium": 297,
+    "vitaminD": 2,
+    "addedSugars": null,
+    "saturatedFat": 3.11
+   },
+   "portions": [
+    {
+     "label": "1 large",
+     "grams": 50
+    }
+   ]
+  },
+  "172187": {
+   "fdcId": 172187,
+   "description": "Egg, whole, cooked, scrambled",
+   "dataType": "SR Legacy",
+   "per100g": {
+    "protein": 9.99,
+    "fat": 11,
+    "carbs": 1.61,
+    "calories": 149,
+    "fiber": 0,
+    "calcium": 66,
+    "iron": 1.31,
+    "potassium": 132,
+    "sodium": 145,
+    "vitaminD": 1.8,
+    "addedSugars": null,
+    "saturatedFat": 3.33
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 220
+    },
+    {
+     "label": "1 large",
+     "grams": 61
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 13.7
+    }
+   ]
+  },
+  "173423": {
+   "fdcId": 173423,
+   "description": "Egg, whole, cooked, fried",
+   "dataType": "SR Legacy",
+   "per100g": {
+    "protein": 13.6,
+    "fat": 14.8,
+    "carbs": 0.83,
+    "calories": 196,
+    "fiber": 0,
+    "calcium": 62,
+    "iron": 1.89,
+    "potassium": 152,
+    "sodium": 207,
+    "vitaminD": 2.2,
+    "addedSugars": null,
+    "saturatedFat": 4.32
+   },
+   "portions": [
+    {
+     "label": "1 large",
+     "grams": 46
+    }
+   ]
+  },
+  "173424": {
+   "fdcId": 173424,
+   "description": "Egg, whole, cooked, hard-boiled",
+   "dataType": "SR Legacy",
+   "per100g": {
+    "protein": 12.6,
+    "fat": 10.6,
+    "carbs": 1.12,
+    "calories": 155,
+    "fiber": 0,
+    "calcium": 50,
+    "iron": 1.19,
+    "potassium": 126,
+    "sodium": 124,
+    "vitaminD": 2.2,
+    "addedSugars": null,
+    "saturatedFat": 3.27
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "grams": 8.5
+    },
+    {
+     "label": "1 cup, chopped",
+     "grams": 136
+    },
+    {
+     "label": "1 large",
+     "grams": 50
+    }
+   ]
+  },
+  "2705385": {
+   "fdcId": 2705385,
+   "description": "Milk, whole",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.27,
+    "fat": 3.2,
+    "carbs": 4.63,
+    "calories": 61,
+    "fiber": 0,
+    "calcium": 123,
+    "iron": 0,
+    "potassium": 150,
+    "sodium": 38,
+    "vitaminD": 1.1,
+    "addedSugars": null,
+    "saturatedFat": 1.86
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 244
+    },
+    {
+     "label": "1 individual school container",
+     "grams": 244
+    },
+    {
+     "label": "1 cup",
+     "grams": 244
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 30.5
+    }
+   ]
+  },
+  "2705386": {
+   "fdcId": 2705386,
+   "description": "Milk, reduced fat (2%)",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.36,
+    "fat": 1.9,
+    "carbs": 4.9,
+    "calories": 50,
+    "fiber": 0,
+    "calcium": 126,
+    "iron": 0,
+    "potassium": 159,
+    "sodium": 39,
+    "vitaminD": 1.1,
+    "addedSugars": null,
+    "saturatedFat": 1.11
+   },
+   "portions": [
+    {
+     "label": "1 individual school container",
+     "grams": 244
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 30.5
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 244
+    },
+    {
+     "label": "1 cup",
+     "grams": 244
+    }
+   ]
+  },
+  "2705388": {
+   "fdcId": 2705388,
+   "description": "Milk, fat free (skim)",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.43,
+    "fat": 0.08,
+    "carbs": 4.92,
+    "calories": 34,
+    "fiber": 0,
+    "calcium": 132,
+    "iron": 0,
+    "potassium": 167,
+    "sodium": 41,
+    "vitaminD": 1.1,
+    "addedSugars": null,
+    "saturatedFat": 0.049
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "grams": 30.5
+    },
+    {
+     "label": "1 cup",
+     "grams": 244
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 244
+    },
+    {
+     "label": "1 individual school container",
+     "grams": 244
+    }
+   ]
+  },
+  "2705405": {
+   "fdcId": 2705405,
+   "description": "Soy milk, unsweetened",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.55,
+    "fat": 2.12,
+    "carbs": 1.29,
+    "calories": 38,
+    "fiber": 0,
+    "calcium": 101,
+    "iron": 0.54,
+    "potassium": 158,
+    "sodium": 34,
+    "vitaminD": 0.7,
+    "addedSugars": null,
+    "saturatedFat": 0.314
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 244
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 244
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 30.5
+    }
+   ]
+  },
+  "2705409": {
+   "fdcId": 2705409,
+   "description": "Almond milk, unsweetened",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 0.55,
+    "fat": 1.22,
+    "carbs": 0.34,
+    "calories": 15,
+    "fiber": 0,
+    "calcium": 173,
+    "iron": 0.29,
+    "potassium": 31,
+    "sodium": 60,
+    "vitaminD": 0.9,
+    "addedSugars": null,
+    "saturatedFat": 0.104
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "grams": 30.5
+    },
+    {
+     "label": "1 cup",
+     "grams": 244
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 244
+    }
+   ]
+  },
+  "2705412": {
+   "fdcId": 2705412,
+   "description": "Oat milk",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 0.66,
+    "fat": 2.33,
+    "carbs": 5.37,
+    "calories": 45,
+    "fiber": 0.5,
+    "calcium": 155,
+    "iron": 0.21,
+    "potassium": 18,
+    "sodium": 43,
+    "vitaminD": 1.7,
+    "addedSugars": null,
+    "saturatedFat": 0.187
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "grams": 30.5
+    },
+    {
+     "label": "1 cup",
+     "grams": 244
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 244
+    }
+   ]
+  },
+  "2706389": {
+   "fdcId": 2706389,
+   "description": "Beef curry with rice",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.61,
+    "fat": 4.05,
+    "carbs": 15.12,
+    "calories": 119,
+    "fiber": 1,
+    "calcium": 16,
+    "iron": 1.17,
+    "potassium": 187,
+    "sodium": 314,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 1.107
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 200
+    },
+    {
+     "label": "1 cup",
+     "grams": 200
+    }
+   ]
+  },
+  "2706438": {
+   "fdcId": 2706438,
+   "description": "Chicken curry with rice",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 4.96,
+    "fat": 4,
+    "carbs": 15.12,
+    "calories": 116,
+    "fiber": 1,
+    "calcium": 16,
+    "iron": 0.9,
+    "potassium": 182,
+    "sodium": 324,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.965
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 200
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 200
+    }
+   ]
+  },
+  "2706461": {
+   "fdcId": 2706461,
+   "description": "Fish curry with rice",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 4.03,
+    "fat": 3.36,
+    "carbs": 15.19,
+    "calories": 107,
+    "fiber": 1,
+    "calcium": 19,
+    "iron": 0.85,
+    "potassium": 179,
+    "sodium": 309,
+    "vitaminD": 0.1,
+    "addedSugars": null,
+    "saturatedFat": 0.806
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 200
+    },
+    {
+     "label": "1 cup",
+     "grams": 200
+    }
+   ]
+  },
+  "2706489": {
+   "fdcId": 2706489,
+   "description": "Beef and rice, no sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 7.27,
+    "fat": 5,
+    "carbs": 17.23,
+    "calories": 146,
+    "fiber": 0.2,
+    "calcium": 8,
+    "iron": 1.2,
+    "potassium": 68,
+    "sodium": 312,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 1.099
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 196
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    }
+   ]
+  },
+  "2706491": {
+   "fdcId": 2706491,
+   "description": "Beef and rice with tomato-based sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 6.39,
+    "fat": 5.15,
+    "carbs": 15.88,
+    "calories": 136,
+    "fiber": 0.7,
+    "calcium": 11,
+    "iron": 1.29,
+    "potassium": 146,
+    "sodium": 308,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 1.044
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 305
+    },
+    {
+     "label": "1 cup",
+     "grams": 244
+    }
+   ]
+  },
+  "2706493": {
+   "fdcId": 2706493,
+   "description": "Beef and rice with gravy",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 6.28,
+    "fat": 5.12,
+    "carbs": 15.98,
+    "calories": 137,
+    "fiber": 0.2,
+    "calcium": 10,
+    "iron": 1.03,
+    "potassium": 69,
+    "sodium": 315,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 1.132
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 222
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 277
+    }
+   ]
+  },
+  "2706537": {
+   "fdcId": 2706537,
+   "description": "Chicken or turkey and rice, no sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 6.46,
+    "fat": 5.84,
+    "carbs": 16.97,
+    "calories": 149,
+    "fiber": 0.2,
+    "calcium": 10,
+    "iron": 0.86,
+    "potassium": 71,
+    "sodium": 353,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.936
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 cup",
+     "grams": 196
+    }
+   ]
+  },
+  "2706539": {
+   "fdcId": 2706539,
+   "description": "Chicken or turkey and rice with cream sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 8.13,
+    "fat": 5.86,
+    "carbs": 12.78,
+    "calories": 136,
+    "fiber": 0.5,
+    "calcium": 48,
+    "iron": 0.83,
+    "potassium": 147,
+    "sodium": 380,
+    "vitaminD": 0.5,
+    "addedSugars": null,
+    "saturatedFat": 1.449
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 248
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 310
+    }
+   ]
+  },
+  "2706541": {
+   "fdcId": 2706541,
+   "description": "Chicken or turkey and rice with tomato-based sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.72,
+    "fat": 6.18,
+    "carbs": 15.66,
+    "calories": 142,
+    "fiber": 0.6,
+    "calcium": 12,
+    "iron": 1,
+    "potassium": 148,
+    "sodium": 349,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.955
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 305
+    },
+    {
+     "label": "1 cup",
+     "grams": 244
+    }
+   ]
+  },
+  "2706573": {
+   "fdcId": 2706573,
+   "description": "Fish and rice with tomato-based sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.41,
+    "fat": 5.12,
+    "carbs": 16.53,
+    "calories": 135,
+    "fiber": 0.7,
+    "calcium": 12,
+    "iron": 1.02,
+    "potassium": 151,
+    "sodium": 310,
+    "vitaminD": 0.2,
+    "addedSugars": null,
+    "saturatedFat": 0.714
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 310
+    },
+    {
+     "label": "1 cup",
+     "grams": 248
+    }
+   ]
+  },
+  "2706574": {
+   "fdcId": 2706574,
+   "description": "Fish and rice with cream sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.54,
+    "fat": 4.98,
+    "carbs": 15.76,
+    "calories": 133,
+    "fiber": 0.2,
+    "calcium": 41,
+    "iron": 0.73,
+    "potassium": 95,
+    "sodium": 305,
+    "vitaminD": 0.5,
+    "addedSugars": null,
+    "saturatedFat": 1.622
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 310
+    },
+    {
+     "label": "1 cup",
+     "grams": 248
+    }
+   ]
+  },
+  "2706575": {
+   "fdcId": 2706575,
+   "description": "Fish and rice with mushroom sauce",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.34,
+    "fat": 5.16,
+    "carbs": 16.11,
+    "calories": 135,
+    "fiber": 0.4,
+    "calcium": 23,
+    "iron": 0.71,
+    "potassium": 86,
+    "sodium": 307,
+    "vitaminD": 0.3,
+    "addedSugars": null,
+    "saturatedFat": 0.885
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 248
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 310
+    }
+   ]
+  },
+  "2707133": {
+   "fdcId": 2707133,
+   "description": "Soup, chicken, canned",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 2.02,
+    "fat": 0.72,
+    "carbs": 4.86,
+    "calories": 33,
+    "fiber": 0.9,
+    "calcium": 11,
+    "iron": 0.16,
+    "potassium": 161,
+    "sodium": 266,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.154
+   },
+   "portions": [
+    {
+     "label": "1 can",
+     "grams": 525
+    },
+    {
+     "label": "1 individual container",
+     "grams": 440
+    },
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    }
+   ]
+  },
+  "2707134": {
+   "fdcId": 2707134,
+   "description": "Soup, chicken",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.44,
+    "fat": 1.14,
+    "carbs": 4.04,
+    "calories": 40,
+    "fiber": 0.8,
+    "calcium": 11,
+    "iron": 0.23,
+    "potassium": 151,
+    "sodium": 249,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.268
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 cup",
+     "grams": 245
+    }
+   ]
+  },
+  "2707460": {
+   "fdcId": 2707460,
+   "description": "Soup, lentil, canned",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 2.48,
+    "fat": 0.64,
+    "carbs": 7.22,
+    "calories": 43,
+    "fiber": 2.5,
+    "calcium": 15,
+    "iron": 0.86,
+    "potassium": 148,
+    "sodium": 264,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.09
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 255
+    },
+    {
+     "label": "1 cup",
+     "grams": 255
+    },
+    {
+     "label": "1 can",
+     "grams": 525
+    },
+    {
+     "label": "1 individual container",
+     "grams": 440
+    }
+   ]
+  },
+  "2707462": {
+   "fdcId": 2707462,
+   "description": "Soup, lentil",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.82,
+    "fat": 0.69,
+    "carbs": 10.2,
+    "calories": 60,
+    "fiber": 3.7,
+    "calcium": 17,
+    "iron": 1.36,
+    "potassium": 203,
+    "sodium": 244,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.098
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 255
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 255
+    }
+   ]
+  },
+  "2707678": {
+   "fdcId": 2707678,
+   "description": "Croissant",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 8.2,
+    "fat": 21,
+    "carbs": 45.8,
+    "calories": 406,
+    "fiber": 2.6,
+    "calcium": 37,
+    "iron": 2.03,
+    "potassium": 118,
+    "sodium": 300,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 11.659
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 70
+    },
+    {
+     "label": "1 small croissant",
+     "grams": 42
+    },
+    {
+     "label": "1 large croissant",
+     "grams": 73
+    },
+    {
+     "label": "1 mini croissant",
+     "grams": 28
+    },
+    {
+     "label": "1 medium croissant",
+     "grams": 57
+    },
+    {
+     "label": "1 crescent roll",
+     "grams": 28
+    }
+   ]
+  },
+  "2707679": {
+   "fdcId": 2707679,
+   "description": "Croissant, cheese",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 9.2,
+    "fat": 20.9,
+    "carbs": 47,
+    "calories": 414,
+    "fiber": 2.6,
+    "calcium": 53,
+    "iron": 2.15,
+    "potassium": 132,
+    "sodium": 361,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 10.628
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 70
+    },
+    {
+     "label": "1 croissant",
+     "grams": 57
+    }
+   ]
+  },
+  "2707680": {
+   "fdcId": 2707680,
+   "description": "Croissant, chocolate",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 7.4,
+    "fat": 22.79,
+    "carbs": 49.4,
+    "calories": 421,
+    "fiber": 3.3,
+    "calcium": 36,
+    "iron": 2.25,
+    "potassium": 167,
+    "sodium": 242,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 12.872
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 70
+    },
+    {
+     "label": "1 croissant",
+     "grams": 57
+    }
+   ]
+  },
+  "2708357": {
+   "fdcId": 2708357,
+   "description": "Pasta, cooked",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.76,
+    "fat": 0.92,
+    "carbs": 30.68,
+    "calories": 157,
+    "fiber": 1.8,
+    "calcium": 7,
+    "iron": 1.27,
+    "potassium": 44,
+    "sodium": 232,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.175
+   },
+   "portions": [
+    {
+     "label": "1 cup, cooked",
+     "grams": 140
+    },
+    {
+     "label": "1 oz, dry, yields",
+     "grams": 80
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 140
+    }
+   ]
+  },
+  "2708381": {
+   "fdcId": 2708381,
+   "description": "Oatmeal, regular or quick, made with water, no added fat",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 2.21,
+    "fat": 1.09,
+    "carbs": 11.36,
+    "calories": 64,
+    "fiber": 1.7,
+    "calcium": 12,
+    "iron": 0.68,
+    "potassium": 58,
+    "sodium": 70,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.186
+   },
+   "portions": [
+    {
+     "label": "1 oz, dry, yields",
+     "grams": 170
+    },
+    {
+     "label": "1 cup, dry, yields",
+     "grams": 485
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 240
+    },
+    {
+     "label": "1 cup, cooked",
+     "grams": 240
+    }
+   ]
+  },
+  "2708383": {
+   "fdcId": 2708383,
+   "description": "Oatmeal, regular or quick, made with milk, no added fat",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.56,
+    "fat": 3.25,
+    "carbs": 16.23,
+    "calories": 116,
+    "fiber": 1.7,
+    "calcium": 135,
+    "iron": 0.68,
+    "potassium": 215,
+    "sodium": 105,
+    "vitaminD": 1.1,
+    "addedSugars": null,
+    "saturatedFat": 1.444
+   },
+   "portions": [
+    {
+     "label": "1 cup, dry, yields",
+     "grams": 485
+    },
+    {
+     "label": "1 cup, cooked",
+     "grams": 240
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 240
+    },
+    {
+     "label": "1 oz, dry, yields",
+     "grams": 170
+    }
+   ]
+  },
+  "2708384": {
+   "fdcId": 2708384,
+   "description": "Oatmeal, regular or quick, made with milk, fat added",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.48,
+    "fat": 4.75,
+    "carbs": 15.95,
+    "calories": 128,
+    "fiber": 1.7,
+    "calcium": 133,
+    "iron": 0.67,
+    "potassium": 212,
+    "sodium": 115,
+    "vitaminD": 1.1,
+    "addedSugars": null,
+    "saturatedFat": 2.089
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 240
+    },
+    {
+     "label": "1 oz, dry, yields",
+     "grams": 170
+    },
+    {
+     "label": "1 cup, cooked",
+     "grams": 240
+    },
+    {
+     "label": "1 cup, dry, yields",
+     "grams": 485
+    }
+   ]
+  },
+  "2708385": {
+   "fdcId": 2708385,
+   "description": "Oatmeal, regular or quick, made with non-dairy milk, no added fat",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.35,
+    "fat": 2.71,
+    "carbs": 14.42,
+    "calories": 95,
+    "fiber": 1.8,
+    "calcium": 163,
+    "iron": 1,
+    "potassium": 110,
+    "sodium": 117,
+    "vitaminD": 1,
+    "addedSugars": null,
+    "saturatedFat": 0.346
+   },
+   "portions": [
+    {
+     "label": "1 cup, cooked",
+     "grams": 240
+    },
+    {
+     "label": "1 cup, dry, yields",
+     "grams": 485
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 240
+    },
+    {
+     "label": "1 oz, dry, yields",
+     "grams": 170
+    }
+   ]
+  },
+  "2708489": {
+   "fdcId": 2708489,
+   "description": "Oats, raw",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 13.15,
+    "fat": 6.52,
+    "carbs": 67.7,
+    "calories": 379,
+    "fiber": 10.1,
+    "calcium": 52,
+    "iron": 4.25,
+    "potassium": 362,
+    "sodium": 6,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 1.11
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 10
+    },
+    {
+     "label": "1 cup",
+     "grams": 80
+    }
+   ]
+  },
+  "2708811": {
+   "fdcId": 2708811,
+   "description": "Macaroni or noodles with cheese",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 8.68,
+    "fat": 10.5,
+    "carbs": 23.08,
+    "calories": 223,
+    "fiber": 1.2,
+    "calcium": 170,
+    "iron": 1.06,
+    "potassium": 103,
+    "sodium": 358,
+    "vitaminD": 0.5,
+    "addedSugars": null,
+    "saturatedFat": 5.15
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 230
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 230
+    }
+   ]
+  },
+  "2708818": {
+   "fdcId": 2708818,
+   "description": "Macaroni or noodles with cheese and meat",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 11.79,
+    "fat": 11.16,
+    "carbs": 15.14,
+    "calories": 210,
+    "fiber": 0.7,
+    "calcium": 47,
+    "iron": 1.27,
+    "potassium": 135,
+    "sodium": 238,
+    "vitaminD": 0.2,
+    "addedSugars": null,
+    "saturatedFat": 4.371
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 230
+    },
+    {
+     "label": "1 cup",
+     "grams": 230
+    }
+   ]
+  },
+  "2708820": {
+   "fdcId": 2708820,
+   "description": "Macaroni or noodles with cheese and tomato",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.94,
+    "fat": 6.53,
+    "carbs": 18.72,
+    "calories": 148,
+    "fiber": 1.1,
+    "calcium": 49,
+    "iron": 0.58,
+    "potassium": 90,
+    "sodium": 131,
+    "vitaminD": 0.2,
+    "addedSugars": null,
+    "saturatedFat": 2.598
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 230
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 230
+    }
+   ]
+  },
+  "2708823": {
+   "fdcId": 2708823,
+   "description": "Macaroni or noodles with cheese and chicken or turkey",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 12.53,
+    "fat": 7.61,
+    "carbs": 14.82,
+    "calories": 178,
+    "fiber": 0.7,
+    "calcium": 44,
+    "iron": 0.69,
+    "potassium": 131,
+    "sodium": 229,
+    "vitaminD": 0.2,
+    "addedSugars": null,
+    "saturatedFat": 2.702
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 230
+    },
+    {
+     "label": "1 cup",
+     "grams": 230
+    }
+   ]
+  },
+  "2708831": {
+   "fdcId": 2708831,
+   "description": "Pasta with tomato-based sauce, home recipe",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.69,
+    "fat": 1.2,
+    "carbs": 19.88,
+    "calories": 106,
+    "fiber": 1.8,
+    "calcium": 17,
+    "iron": 1.04,
+    "potassium": 176,
+    "sodium": 202,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.173
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 250
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 250
+    }
+   ]
+  },
+  "2708838": {
+   "fdcId": 2708838,
+   "description": "Pasta with tomato-based sauce and meat, home recipe",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.86,
+    "fat": 2.58,
+    "carbs": 19.15,
+    "calories": 125,
+    "fiber": 1.6,
+    "calcium": 16,
+    "iron": 1.19,
+    "potassium": 175,
+    "sodium": 199,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.74
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 250
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 250
+    }
+   ]
+  },
+  "2708844": {
+   "fdcId": 2708844,
+   "description": "Pasta with tomato-based sauce and poultry, home recipe",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 6.04,
+    "fat": 1.74,
+    "carbs": 19.15,
+    "calories": 118,
+    "fiber": 1.6,
+    "calcium": 16,
+    "iron": 1.06,
+    "potassium": 174,
+    "sodium": 198,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.33
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 250
+    },
+    {
+     "label": "1 cup",
+     "grams": 250
+    }
+   ]
+  },
+  "2708856": {
+   "fdcId": 2708856,
+   "description": "Pasta with cream sauce, home recipe",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 4.03,
+    "fat": 7.7,
+    "carbs": 16.85,
+    "calories": 154,
+    "fiber": 0.9,
+    "calcium": 35,
+    "iron": 0.68,
+    "potassium": 42,
+    "sodium": 266,
+    "vitaminD": 0.3,
+    "addedSugars": null,
+    "saturatedFat": 4.195
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 250
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 250
+    }
+   ]
+  },
+  "2708953": {
+   "fdcId": 2708953,
+   "description": "Rice, fried, with chicken",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 7.28,
+    "fat": 3.66,
+    "carbs": 27.62,
+    "calories": 173,
+    "fiber": 0.9,
+    "calcium": 12,
+    "iron": 0.5,
+    "potassium": 100,
+    "sodium": 359,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.656
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 198
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 198
+    }
+   ]
+  },
+  "2708955": {
+   "fdcId": 2708955,
+   "description": "Rice, fried, with beef",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 7.86,
+    "fat": 4.06,
+    "carbs": 27.62,
+    "calories": 178,
+    "fiber": 0.9,
+    "calcium": 10,
+    "iron": 0.77,
+    "potassium": 96,
+    "sodium": 313,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.931
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 198
+    },
+    {
+     "label": "1 cup",
+     "grams": 198
+    }
+   ]
+  },
+  "2709144": {
+   "fdcId": 2709144,
+   "description": "Soup, NFS",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.51,
+    "fat": 1.3,
+    "carbs": 6.09,
+    "calories": 49,
+    "fiber": 1.8,
+    "calcium": 14,
+    "iron": 0.66,
+    "potassium": 169,
+    "sodium": 247,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.353
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    }
+   ]
+  },
+  "2709148": {
+   "fdcId": 2709148,
+   "description": "Soup, chicken noodle, canned",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 2.38,
+    "fat": 0.98,
+    "carbs": 6.02,
+    "calories": 42,
+    "fiber": 0.8,
+    "calcium": 12,
+    "iron": 0.32,
+    "potassium": 96,
+    "sodium": 267,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.212
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 can",
+     "grams": 525
+    },
+    {
+     "label": "1 individual container",
+     "grams": 440
+    }
+   ]
+  },
+  "2709149": {
+   "fdcId": 2709149,
+   "description": "Soup, chicken noodle",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.84,
+    "fat": 1.4,
+    "carbs": 6.21,
+    "calories": 53,
+    "fiber": 0.7,
+    "calcium": 10,
+    "iron": 0.38,
+    "potassium": 108,
+    "sodium": 248,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.323
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 cup",
+     "grams": 245
+    }
+   ]
+  },
+  "2709757": {
+   "fdcId": 2709757,
+   "description": "Soup, tomato",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 0.65,
+    "fat": 0.41,
+    "carbs": 3.64,
+    "calories": 19,
+    "fiber": 0.9,
+    "calcium": 11,
+    "iron": 0.44,
+    "potassium": 169,
+    "sodium": 244,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.057
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    }
+   ]
+  },
+  "2709759": {
+   "fdcId": 2709759,
+   "description": "Soup, tomato, canned",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 0.63,
+    "fat": 0.33,
+    "carbs": 7.65,
+    "calories": 34,
+    "fiber": 0.6,
+    "calcium": 8,
+    "iron": 0.44,
+    "potassium": 113,
+    "sodium": 263,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.051
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 individual container",
+     "grams": 440
+    },
+    {
+     "label": "1 can",
+     "grams": 525
+    }
+   ]
+  },
+  "2710111": {
+   "fdcId": 2710111,
+   "description": "Soup, vegetable, canned",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 1.12,
+    "fat": 0.4,
+    "carbs": 7.62,
+    "calories": 38,
+    "fiber": 1.2,
+    "calcium": 8,
+    "iron": 0.24,
+    "potassium": 183,
+    "sodium": 260,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.053
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 individual container",
+     "grams": 440
+    },
+    {
+     "label": "1 can",
+     "grams": 525
+    }
+   ]
+  },
+  "2710113": {
+   "fdcId": 2710113,
+   "description": "Soup, vegetable",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 0.84,
+    "fat": 0.45,
+    "carbs": 5.08,
+    "calories": 27,
+    "fiber": 1,
+    "calcium": 12,
+    "iron": 0.2,
+    "potassium": 154,
+    "sodium": 243,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.064
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 cup",
+     "grams": 245
+    }
+   ]
+  },
+  "2710115": {
+   "fdcId": 2710115,
+   "description": "Soup, beef",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.28,
+    "fat": 2.05,
+    "carbs": 4.04,
+    "calories": 47,
+    "fiber": 0.8,
+    "calcium": 12,
+    "iron": 0.4,
+    "potassium": 152,
+    "sodium": 249,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.693
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    }
+   ]
+  },
+  "2710116": {
+   "fdcId": 2710116,
+   "description": "Soup, vegetable, with meat",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 3.36,
+    "fat": 1.6,
+    "carbs": 4.04,
+    "calories": 44,
+    "fiber": 0.8,
+    "calcium": 12,
+    "iron": 0.31,
+    "potassium": 152,
+    "sodium": 249,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.481
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 245
+    },
+    {
+     "label": "1 can",
+     "grams": 525
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 245
+    },
+    {
+     "label": "1 individual container",
+     "grams": 440
+    }
+   ]
+  },
+  "2710726": {
+   "fdcId": 2710726,
+   "description": "Nutritional drink or shake, high protein, ready-to-drink, NFS",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 6.59,
+    "fat": 3.38,
+    "carbs": 0.85,
+    "calories": 61,
+    "fiber": 0.4,
+    "calcium": 130,
+    "iron": 0.96,
+    "potassium": 179,
+    "sodium": 72,
+    "vitaminD": 1.1,
+    "addedSugars": null,
+    "saturatedFat": 0.508
+   },
+   "portions": [
+    {
+     "label": "1 bottle (20 fl oz) Monster Milk",
+     "grams": 640
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 32
+    },
+    {
+     "label": "1 single serving box (17 fl oz) Myoplex",
+     "grams": 544
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 256
+    },
+    {
+     "label": "1 bottle (14 fl oz) Myoplex",
+     "grams": 448
+    },
+    {
+     "label": "1 cup",
+     "grams": 256
+    },
+    {
+     "label": "1 bottle or box, NFS",
+     "grams": 544
+    }
+   ]
+  },
+  "2710727": {
+   "fdcId": 2710727,
+   "description": "Nutritional drink or shake, high protein, light, ready-to-drink, NFS",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 5.38,
+    "fat": 5.38,
+    "carbs": 17.29,
+    "calories": 138,
+    "fiber": 1.2,
+    "calcium": 135,
+    "iron": 1.73,
+    "potassium": 138,
+    "sodium": 77,
+    "vitaminD": 2.3,
+    "addedSugars": null,
+    "saturatedFat": 0.42
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "grams": 248
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 31
+    },
+    {
+     "label": "1 single serving box (11 fl oz) Myoplex Lite",
+     "grams": 341
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 248
+    },
+    {
+     "label": "1 bottle or box, NFS",
+     "grams": 341
+    }
+   ]
+  },
+  "2710741": {
+   "fdcId": 2710741,
+   "description": "Nutritional powder mix, high protein, NFS",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 53.57,
+    "fat": 10.71,
+    "carbs": 20.38,
+    "calories": 392,
+    "fiber": 0,
+    "calcium": 714,
+    "iron": 22.5,
+    "potassium": 1000,
+    "sodium": 1214,
+    "vitaminD": 12.5,
+    "addedSugars": null,
+    "saturatedFat": 0
+   },
+   "portions": [
+    {
+     "label": "1 scoop Joe Weider's",
+     "grams": 45
+    },
+    {
+     "label": "1 serving Monster Milk (2 scoops)",
+     "grams": 84
+    },
+    {
+     "label": "1 scoop, NFS",
+     "grams": 44
+    },
+    {
+     "label": "1 packet D.E.L.T.A",
+     "grams": 42
+    },
+    {
+     "label": "1 packet",
+     "grams": 44
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 44
+    }
+   ]
+  },
+  "2710742": {
+   "fdcId": 2710742,
+   "description": "Nutritional powder mix, whey based, NFS",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 78.13,
+    "fat": 1.56,
+    "carbs": 6.25,
+    "calories": 352,
+    "fiber": 3.1,
+    "calcium": 469,
+    "iron": 1.13,
+    "potassium": 500,
+    "sodium": 156,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.781
+   },
+   "portions": [
+    {
+     "label": "1 serving (typical)",
+     "grams": 26
+    },
+    {
+     "label": "1 scoop Gold Standard",
+     "grams": 20.5
+    },
+    {
+     "label": "1 scoop, NFS",
+     "grams": 26
+    },
+    {
+     "label": "1 tablespoon",
+     "grams": 13
+    },
+    {
+     "label": "1 scoop NOW Foods",
+     "grams": 32
+    }
+   ]
+  },
+  "2710745": {
+   "fdcId": 2710745,
+   "description": "Nutritional powder mix, protein, NFS",
+   "dataType": "Survey (FNDDS)",
+   "per100g": {
+    "protein": 78.13,
+    "fat": 1.56,
+    "carbs": 6.25,
+    "calories": 352,
+    "fiber": 3.1,
+    "calcium": 469,
+    "iron": 1.13,
+    "potassium": 500,
+    "sodium": 156,
+    "vitaminD": 0,
+    "addedSugars": null,
+    "saturatedFat": 0.781
+   },
+   "portions": [
+    {
+     "label": "1 tablespoon",
+     "grams": 15.5
+    },
+    {
+     "label": "1 serving (typical)",
+     "grams": 31
+    },
+    {
+     "label": "1 scoop",
+     "grams": 31
+    }
+   ]
+  }
+ }
+}

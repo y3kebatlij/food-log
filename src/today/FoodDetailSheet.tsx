@@ -1,6 +1,6 @@
 import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
-import { formatAmount, MEALS, nutrientOf, type Entry } from '../lib/entries'
+import { amountWithGrams, plainUsdaName, formatAmount, MEALS, nutrientOf, type Entry } from '../lib/entries'
 import { useStore } from '../lib/store'
 
 // Tap a logged food on Today: see what was saved and delete it (with Undo, not "Are you sure?").
@@ -43,12 +43,12 @@ export function FoodDetailSheet({ entry, onClose }: { entry: Entry | null; onClo
         <div>
           <dt className="meta">Amount</dt>
           <dd>
-            {entry.amount} · {formatAmount(entry.grams)} g
+            {amountWithGrams(entry)}
           </dd>
         </div>
         <div>
           <dt className="meta">USDA match</dt>
-          <dd>{entry.usdaDescription || 'Not recorded'}</dd>
+          <dd>{plainUsdaName(entry.usdaDescription) || 'Not recorded'}</dd>
         </div>
         <div>
           <dt className="meta">Calories</dt>

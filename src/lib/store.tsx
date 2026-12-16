@@ -6,6 +6,7 @@ import { getAll, getByDate, kvGet, kvSet, put, remove, requestPersistentStorage,
 import { dailyTargets, type Profile, type TargetOverrides } from './goals'
 import type { NutrientKey, Targets } from './nutrients'
 import type { Entry } from './entries'
+import { DEFAULT_BOWL_CUPS } from './portions'
 import { restoreBackup, type Backup } from './backup'
 
 export interface WeightEntry {
@@ -21,6 +22,7 @@ export interface AppData {
   lastBackupAt: string | null // ISO date-time
   firstUsedAt: string // ISO date-time; the backup reminder counts from here until the first backup
   backupSnoozedUntil: string | null // ISO date-time; "Later" on the reminder
+  bowlCups: number // how many cups the user's bowl holds
   weights: WeightEntry[] // oldest first
   today: string // YYYY-MM-DD the entries below belong to
   entries: Entry[] // today's logged foods, oldest first
@@ -34,6 +36,7 @@ interface Store {
   setOverride: (key: keyof TargetOverrides, value: number | undefined) => Promise<void>
   setHidden: (hidden: NutrientKey[]) => Promise<void>
   setPasscode: (passcode: string) => Promise<void>
+  setBowlCups: (cups: number) => Promise<void>
   addEntries: (entries: Entry[]) => Promise<void>
   removeEntries: (ids: string[]) => Promise<void>
   markBackedUp: () => Promise<void>
@@ -51,7 +54,7 @@ const StoreContext = createContext<Store | null>(null)
 
 async function loadAll(): Promise<AppData> {
   const today = todayKey()
-  const [profile, overrides, hidden, passcode, lastBackupAt, firstUsed, snoozed, weights, entries] = await Promise.all([
+  const [profile, overrides, hidden, passcode, lastBackupAt, firstUsed, snoozed, bowlCups, weights, entries] = await Promise.all([
     kvGet<Profile>('profile'),
     kvGet<TargetOverrides>('overrides'),
     kvGet<NutrientKey[]>('hidden'),
@@ -59,6 +62,7 @@ async function loadAll(): Promise<AppData> {
     kvGet<string>('lastBackupAt'),
     kvGet<string>('firstUsedAt'),
     kvGet<string>('backupSnoozedUntil'),
+    kvGet<number>('bowlCups'),
     getAll<WeightEntry>('weights'),
     loadEntries(today),
   ])
@@ -75,6 +79,7 @@ async function loadAll(): Promise<AppData> {
     lastBackupAt: lastBackupAt ?? null,
     firstUsedAt,
     backupSnoozedUntil: snoozed ?? null,
+    bowlCups: bowlCups && bowlCups > 0 ? bowlCups : DEFAULT_BOWL_CUPS,
     weights: weights.sort((a, b) => a.date.localeCompare(b.date)),
     today,
     entries,
@@ -166,6 +171,7 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
       },
       setHidden: async (hidden) => update({ hidden }, () => kvSet('hidden', hidden)),
       setPasscode: async (passcode) => update({ passcode }, () => kvSet('passcode', passcode)),
+      setBowlCups: async (bowlCups) => update({ bowlCups }, () => kvSet('bowlCups', bowlCups)),
       addEntries: async (added) => {
         await update(
           (d) => ({ entries: [...d.entries, ...added.filter((e) => e.date === d.today)].sort(byLoggedAt) }),
