@@ -1,7 +1,7 @@
 # Food Log: project notes for Claude
 
 - Brief (approved 2026-12-08): docs/PROJECT_BRIEF.md. Sprint 1 = stories 1, 2, 3, 8, 9, plus delete a
-  logged food (2026-12-10). Reviewed 2026-12-13, iPhone check passed 2026-12-15.
+  logged food (2026-12-10). Sprint 1 done 2026-12-15; next is Sprint 2 (story 4, photo).
 - Live: https://y3kebatlij.github.io/food-log/ (public repo y3kebatlij/food-log). Every push to main
   publishes it via .github/workflows/deploy.yml, so ask before pushing. The Worker's ALLOWED_ORIGINS has
   https://y3kebatlij.github.io. Commit email in this repo is the GitHub noreply address; never

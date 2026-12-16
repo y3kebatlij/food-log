@@ -153,7 +153,7 @@ As a user, I want my data on my phone with a backup.
 | Step | Output | How we verify |
 |---|---|---|
 | 1 | Accounts: free USDA API key; Cloudflare Worker with Workers AI binding, USDA key and passcode | Test request turns a sentence into USDA-matched foods |
-| 2 | Sprint 1: stories 1, 2, 3, 8, 9 | You log a real day on your iPhone; acceptance criteria ticked |
+| 2 | Sprint 1: stories 1, 2, 3, 8, 9 (**done 2026-12-15**) | You log a real day on your iPhone; acceptance criteria ticked |
 | 3 | Sprint 2: photo (story 4) | Three real meals photographed and logged |
 | 4 | Sprint 3: barcode (story 5) | Five pantry items scanned |
 | 5 | Sprint 4: saved meals, recents, search (6, 7) | Re-log breakfast in one tap |
@@ -186,7 +186,7 @@ Target: Sprint 1 usable within about a week of approval.
 | 2026-12-13 | Host on GitHub Pages under the `y3kebatlij` account | The Worker already allows `https://y3kebatlij.github.io`; same account as SportZone and GunnersNews247 | `eyuel1424` (would need a Worker CORS change) |
 | 2026-12-13 | Commits use the GitHub noreply email; the 6 existing commits were rewritten to it before the first push | The repo will be public and commit emails are visible to anyone | Keep the personal email in history |
 | 2026-12-15 | Published: public repo `y3kebatlij/food-log`, deployed by GitHub Actions on every push to `main` | Free for public repos (GitHub docs checked 2026-12-15); no manual upload steps | Pushing a built `gh-pages` branch by hand |
-| 2026-12-15 | Sprint 1 acceptance criteria (stories 1, 2, 3, 8, 9) accepted | Automated checks passed and you confirmed the iPhone check; logging a real day is the last definition-of-done item | — |
+| 2026-12-15 | Sprint 1 done: acceptance criteria (stories 1, 2, 3, 8, 9) accepted | Automated checks passed, and you confirmed the iPhone check and logging a real day | — |
 
 ## Sources
 
