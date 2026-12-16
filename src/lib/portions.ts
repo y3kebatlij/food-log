@@ -115,7 +115,7 @@ const SYNONYMS: Record<string, string[]> = {
 const GRAM_UNITS = ['g', 'gm', 'gms', 'gram', 'grams']
 const OZ_UNITS = ['oz', 'ounce', 'ounces']
 // "Use the usual portion": a serving, or the food itself ("1 medium croissant").
-const GENERIC_UNITS = ['serving', 'servings', 'portion', 'plate', 'piece', 'pieces', 'whole', 'item', '']
+const GENERIC_UNITS = ['serving', 'servings', 'shake', 'shakes', 'portion', 'plate', 'piece', 'pieces', 'whole', 'item', '']
 
 const singular = (w: string) => w.toLowerCase().replace(/(ies)$/, 'y').replace(/(es|s)$/, '')
 

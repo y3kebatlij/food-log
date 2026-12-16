@@ -60,6 +60,7 @@ few minutes because USDA is slow:
 ```powershell
 node tools/build-common-foods.mjs
 ```
+Brand products go in its `BRANDED` list (USDA id); add `--branded-only` to refresh just those.
 Then give it a button in `src/lib/quickFoods.ts`.
 
 ## Publish a change

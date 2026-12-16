@@ -91,8 +91,8 @@ const ALIASES: [RegExp, QuickFood][] = [
 export function commonFoodFor(name: string, unit: string): QuickFood | undefined {
   const n = name.trim().toLowerCase().replace(/^(a|an|the|some)\s+/, '')
   const food = ALIASES.find(([pattern]) => pattern.test(n))?.[1] ?? milkFor(n)
-  // "2 scoops of protein shake" is powder, not a ready-made drink.
-  return food === BY_ID.shake && /^scoops?$/i.test(unit) ? BY_ID.powder : food
+  // "A protein shake" or "2 scoops of protein shake" is powder; by the cup or bottle it's a ready-made drink.
+  return food === BY_ID.shake && /^(scoops?|servings?|shakes?|)$/i.test(unit.trim()) ? BY_ID.powder : food
 }
 
 export const isProteinPowder = (match: UsdaMatch | undefined) =>
