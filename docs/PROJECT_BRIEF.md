@@ -78,26 +78,26 @@ Last updated: 2026-12-15
 
 ### Story 1: Set up my profile and goals
 As a new user, I want to enter my details once so the app sets sensible daily goals.
-- [ ] Given first launch, when I enter age, sex, height, weight, activity level and goal (lose / maintain / gain), then the app shows my BMI and a suggested daily calorie target (Mifflin-St Jeor estimate).
-- [ ] Given suggested targets for calories, protein and fiber, when I change any of them, then my numbers are saved and used everywhere.
-- [ ] Given the nutrient list (story 2), when I hide one, then it disappears from Today. I can turn it back on in Settings.
-- [ ] Given I update my weight later, when I save it, then the suggestions update and my weight history is kept.
+- [x] Given first launch, when I enter age, sex, height, weight, activity level and goal (lose / maintain / gain), then the app shows my BMI and a suggested daily calorie target (Mifflin-St Jeor estimate).
+- [x] Given suggested targets for calories, protein and fiber, when I change any of them, then my numbers are saved and used everywhere.
+- [x] Given the nutrient list (story 2), when I hide one, then it disappears from Today. I can turn it back on in Settings.
+- [x] Given I update my weight later, when I save it, then the suggestions update and my weight history is kept.
 
 ### Story 2: See today at a glance
 As a user, I want one screen that shows how my day is going.
-- [ ] Given I open the app, then I see calories eaten vs goal with remaining, and progress bars for protein, fiber, carbs, fat, saturated fat, sodium and added sugars.
-- [ ] Given I tap "More nutrients", then I see vitamin D, calcium, iron and potassium vs the FDA Daily Value.
-- [ ] Given a "get less of" nutrient (sodium, saturated fat, added sugars) goes over its limit, then the bar turns a warning color **and** shows text ("over by 300 mg"), not color alone.
-- [ ] Given the day is split into Breakfast / Lunch / Dinner / Snacks, then each section shows its foods and calories.
+- [x] Given I open the app, then I see calories eaten vs goal with remaining, and progress bars for protein, fiber, carbs, fat, saturated fat, sodium and added sugars.
+- [x] Given I tap "More nutrients", then I see vitamin D, calcium, iron and potassium vs the FDA Daily Value.
+- [x] Given a "get less of" nutrient (sodium, saturated fat, added sugars) goes over its limit, then the bar turns a warning color **and** shows text ("over by 300 mg"), not color alone.
+- [x] Given the day is split into Breakfast / Lunch / Dinner / Snacks, then each section shows its foods and calories.
 
 ### Story 3: Log a meal by voice (priority 1)
 As a user, I want to say what I ate so logging takes seconds.
-- [ ] Given I tap the big "+", then a "Describe your meal" box opens with the keyboard ready, and I can use the iPhone mic key to dictate.
-- [ ] Given I submit "two eggs, toast with butter and a coffee with milk", when the AI responds, then I see each food on its own row with amount, matched to a USDA food, with calories and protein from USDA.
-- [ ] Given a row matched the wrong USDA food, when I tap it, then I can pick a better match from a short list.
-- [ ] Given USDA has no value for a nutrient (common for added sugars or vitamin D), then it shows "not available" rather than 0.
-- [ ] Given the results, when I change an amount or remove a row and tap Save, then it's added to the meal I picked and Today updates right away.
-- [ ] Given no internet or the AI is unavailable, then I see a friendly message and a Retry button, and my text is kept.
+- [x] Given I tap the big "+", then a "Describe your meal" box opens with the keyboard ready, and I can use the iPhone mic key to dictate.
+- [x] Given I submit "two eggs, toast with butter and a coffee with milk", when the AI responds, then I see each food on its own row with amount, matched to a USDA food, with calories and protein from USDA.
+- [x] Given a row matched the wrong USDA food, when I tap it, then I can pick a better match from a short list.
+- [x] Given USDA has no value for a nutrient (common for added sugars or vitamin D), then it shows "not available" rather than 0.
+- [x] Given the results, when I change an amount or remove a row and tap Save, then it's added to the meal I picked and Today updates right away.
+- [x] Given no internet or the AI is unavailable, then I see a friendly message and a Retry button, and my text is kept.
 
 ### Story 4: Log a meal from a photo (priority 2)
 As a user, I want to snap my plate and get the foods filled in.
@@ -120,12 +120,12 @@ As a user, I want to look up a food by name.
 
 ### Story 8: Keep my data safe
 As a user, I want my data on my phone with a backup.
-- [ ] Given Settings, when I tap Export, then I get a backup file (JSON) and a spreadsheet file (CSV) I can save to Files or iCloud Drive.
-- [ ] Given a backup file, when I tap Import, then my data is restored.
-- [ ] Given 7 days without a backup, then the app shows a gentle reminder.
+- [x] Given Settings, when I tap Export, then I get a backup file (JSON) and a spreadsheet file (CSV) I can save to Files or iCloud Drive.
+- [x] Given a backup file, when I tap Import, then my data is restored.
+- [x] Given 7 days without a backup, then the app shows a gentle reminder.
 
 ### Story 9: Installs like an app
-- [ ] Given I add it to my home screen, then it opens full screen with its own icon and name, and shows logged data even offline.
+- [x] Given I add it to my home screen, then it opens full screen with its own icon and name, and shows logged data even offline.
 
 ## 6. Scope
 
@@ -186,6 +186,7 @@ Target: Sprint 1 usable within about a week of approval.
 | 2026-12-13 | Host on GitHub Pages under the `y3kebatlij` account | The Worker already allows `https://y3kebatlij.github.io`; same account as SportZone and GunnersNews247 | `eyuel1424` (would need a Worker CORS change) |
 | 2026-12-13 | Commits use the GitHub noreply email; the 6 existing commits were rewritten to it before the first push | The repo will be public and commit emails are visible to anyone | Keep the personal email in history |
 | 2026-12-15 | Published: public repo `y3kebatlij/food-log`, deployed by GitHub Actions on every push to `main` | Free for public repos (GitHub docs checked 2026-12-15); no manual upload steps | Pushing a built `gh-pages` branch by hand |
+| 2026-12-15 | Sprint 1 acceptance criteria (stories 1, 2, 3, 8, 9) accepted | Automated checks passed and you confirmed the iPhone check; logging a real day is the last definition-of-done item | — |
 
 ## Sources
 
